@@ -22,7 +22,7 @@ export const codeBox = (blocks: string[], names: string[], copy: string, label =
     names.length
       ? `<div class="tabs" role="group"${label && ` aria-label="${label}"`}>${names.map((name, i) => `<button type="button" aria-pressed="${i === 0}">${name}</button>`).join("")}</div>`
       : ""
-  }${blocks.map((html, i) => `<pre tabindex="0"${i ? " hidden" : ""}>${html}</pre>`).join("")}<button type="button" class="copy">${copy}</button></div>`;
+  }<div class="block">${blocks.map((html, i) => `<pre tabindex="0"${i ? " hidden" : ""}>${html}</pre>`).join("")}<button type="button" class="copy">${copy}</button></div></div>`;
 
 function inline(text: string): string {
   const code: string[] = [];

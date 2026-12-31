@@ -195,12 +195,12 @@ test("every bank can be found by name, country and first digits", async () => {
 
 test("the search of the home page opens the banks, and the guide shows its section", async () => {
   const { page, errors } = await open();
-  await page.locator(".search input").fill("4147-2048-1516-2342");
-  await page.locator(".search input").press("Enter");
+  await page.locator("main .search input").fill("4147-2048-1516-2342");
+  await page.locator("main .search input").press("Enter");
   await expect(page).toHaveURL(/\?q=414720$/);
   await page.goBack();
-  await page.locator(".search input").fill("nubank");
-  await page.locator(".search input").press("Enter");
+  await page.locator("main .search input").fill("nubank");
+  await page.locator("main .search input").press("Enter");
   await expect(page.locator("#search")).toHaveValue("nubank");
   await expect(page.locator("#grid > button").first()).toContainText("Nubank");
   await page.getByRole("link", { name: "Docs" }).click();
