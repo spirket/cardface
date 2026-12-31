@@ -1,2 +1,3 @@
 // Made by scripts/world.py.
-export default ["KRBC Card|KRSuhyup Bank|KRKwangju Bank|KRJeonbuk Bank|HKHongkong and Shanghai Banking Corporation|HKHang Seng Bank|KRBC Cards|IDBank DKI", "7,1 4,0 9,0 3,0 8.1,0 2,2 3,3 2,0 b,6 3cw,4 2,4 a,5 a,5 g3,0 4,1 9.1,0 3,0 3,0 8.1,0 2,2 3,3 2,0 w,0 s9,7"] as const;
+const table: readonly [banks: string, ranges: string] = ["KRBC Card|KRSuhyup Bank|KRKwangju Bank|KRJeonbuk Bank|HKHongkong and Shanghai Banking Corporation|HKHang Seng Bank|KRBC Cards|IDBank DKI", "7,1 4,0 9,0 3,0 8.1,0 2,2 3,3 2,0 b,6 3cw,4 2,4 a,5 a,5 g3,0 4,1 9.1,0 3,0 3,0 8.1,0 2,2 3,3 2,0 w,0 s9,7"];
+export default table;

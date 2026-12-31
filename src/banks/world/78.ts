@@ -1,2 +1,3 @@
 // Made by scripts/world.py.
-export default ["CACNH Capital Revolving Account|CACarecredit - GE Money RSF|ZA~fnb|GBKeyfuels Fleet|GBKey Fuels Bunker+|GBFastfuel Ireland|GBUK Fuels R Card|GBUK Fuels M Card|GBUK Fuels G Card|GBUK Fuels|GBRedfuel(Europe)", "p1.8,1 15g.2f,0 1,2 1.9,0 5j3,3 1,4 4,5 1,6 1,7 1,8 12,9 6,a"] as const;
+const table: readonly [banks: string, ranges: string] = ["CACNH Capital Revolving Account|CACarecredit - GE Money RSF|ZA~fnb|GBKeyfuels Fleet|GBKey Fuels Bunker+|GBFastfuel Ireland|GBUK Fuels R Card|GBUK Fuels M Card|GBUK Fuels G Card|GBUK Fuels|GBRedfuel(Europe)", "p1.8,1 15g.2f,0 1,2 1.9,0 5j3,3 1,4 4,5 1,6 1,7 1,8 12,9 6,a"];
+export default table;

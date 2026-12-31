@@ -1,8 +1,9 @@
 import {
+  computed,
   h,
   shallowRef,
   toValue,
-  watchEffect,
+  watch,
   type MaybeRefOrGetter,
   type ShallowRef,
   type FunctionalComponent,
@@ -11,6 +12,7 @@ import {
 import { view, type CardOptions, type Part } from "./view.js";
 import type { Bank } from "./bank.js";
 import { loadBank } from "./banks/index.js";
+import { cleanNumber } from "./digits.js";
 export * from "./index.js";
 
 const element = (part: Part, key?: number): VNode =>
@@ -44,13 +46,19 @@ export function useBank(
   number: MaybeRefOrGetter<string | number | null | undefined>,
 ): Readonly<ShallowRef<Bank | null>> {
   const bank = shallowRef<Bank | null>(null);
-  watchEffect((onCleanup) => {
-    let current = true;
-    onCleanup(() => (current = false));
-    loadBank(toValue(number)).then(
-      (found) => current && (bank.value = found),
-      () => current && (bank.value = null),
-    );
-  });
+  // The bank follows the first eight digits at most, and most of them the first six.
+  const start = computed(() => cleanNumber(toValue(number)).slice(0, 8));
+  watch(
+    start,
+    (next, last, onCleanup) => {
+      let current = true;
+      onCleanup(() => (current = false));
+      const set = (found: Bank | null) => current && (bank.value = found);
+      loadBank(next).then(set, () => set(null));
+      // While another bank is loading, the card must not keep the last one.
+      if (next.slice(0, 6) !== last?.slice(0, 6)) bank.value = null;
+    },
+    { immediate: true },
+  );
   return bank;
 }

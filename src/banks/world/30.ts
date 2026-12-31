@@ -1,2 +1,3 @@
 // Made by scripts/world.py.
-export default ["JPGaitame.COM (BIT Wallet) EDY|JP~rakuten|JPOsaifu-Keitai EDY|JPOsaifu-Keitai (SO) EDY|JPBig Echo Members Card EDY|FRFloa Bank|JPOMC (House)|GBAvios|BANova Banka|AUNational Roads and Motorists Association|AUPublic Transport Victoria Myki Card|ES~caixabank|ESCaja de Arquitectos|AUTransport for NSW Opal Card", "2s,0 1,1 13,2 a,3 46,4 4eh,5 rn,6 vv,7 6b,8 13,9 c,a 2a,b 4,c b,d"] as const;
+const table: readonly [banks: string, ranges: string] = ["JPGaitame.COM (BIT Wallet) EDY|JP~rakuten|JPOsaifu-Keitai EDY|JPOsaifu-Keitai (SO) EDY|JPBig Echo Members Card EDY|FRFloa Bank|JPOMC (House)|GBAvios|BANova Banka|AUNational Roads and Motorists Association|AUPublic Transport Victoria Myki Card|ES~caixabank|ESCaja de Arquitectos|AUTransport for NSW Opal Card", "2s,0 1,1 13,2 a,3 46,4 4eh,5 rn,6 vv,7 6b,8 13,9 c,a 2a,b 4,c b,d"];
+export default table;

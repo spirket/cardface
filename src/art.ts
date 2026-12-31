@@ -298,12 +298,12 @@ export function drawFace(face: Face): string {
   const key = JSON.stringify(face);
   let uri = drawn.get(key);
   if (!uri) {
-    const { colors, art, accents = ["#fff"], band } = face;
+    const { colors, art, accents, band } = face;
     const stops = colors.map((color, i) => {
       const offset = colors.length > 1 ? i / (colors.length - 1) : 0;
       return `<stop offset="${n2(offset)}" stop-color="${color}"/>`;
     });
-    const picture = art && drawings[art] ? drawings[art](accents) : "";
+    const picture = art && drawings[art] ? drawings[art](accents?.length ? accents : ["#fff"]) : "";
     uri = dataUri(
       `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><linearGradient id="b" x2="1" y2="1">${stops.join("")}</linearGradient><path fill="url(#b)" d="M0 0h${W}v${H}H0z"/>${picture}${
         band ? `<path fill="${band}" d="M0 0h${W}v${BAND}H0z"/>` : ""

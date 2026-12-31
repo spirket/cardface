@@ -20,3 +20,24 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run consumer
+
+  browsers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run site
+      - run: node --test tests/browser.test.ts
+        env:
+          BROWSER: ${{ matrix.browser }}

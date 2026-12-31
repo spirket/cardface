@@ -79,8 +79,13 @@ const plain: Face = {
 function expiryText(value: string): string {
   const latin = toLatin(value).trim();
   const digits = latin.replace(/\D/g, "");
-  if (/^\d+$/.test(latin))
-    return digits.length < 3 ? digits : `${digits.slice(0, 2)}/${digits.slice(2).slice(-2)}`;
+  if (/^\d+$/.test(latin)) {
+    // "140806" starts with the year. A year of four digits is short only when all of it is there.
+    if (digits.length === 6 && +digits.slice(0, 2) > 12) return `${digits.slice(0, 4)}/${digits.slice(4)}`;
+    return digits.length < 3
+      ? digits
+      : `${digits.slice(0, 2)}/${digits.length === 6 ? digits.slice(4) : digits.slice(2)}`;
+  }
   // "12 / 2028" and "12-28", as inputs often have them. "1406/06" stays.
   const parts = /^(\d{1,2})\s*[/.-]\s*(\d{2}|\d{4})$/.exec(latin);
   return parts ? `${parts[1]!.padStart(2, "0")}/${parts[2]!.slice(-2)}` : latin;
@@ -142,7 +147,7 @@ export function view(options: CardOptions): Part {
       "data-network": network?.id,
       "data-bank": bank?.id,
       "data-flipped": flipped ? "" : undefined,
-      "data-ink": /^#f/i.test(ink) ? "light" : "dark",
+      "data-ink": /^(#[d-f]|white)/i.test(ink) ? "light" : "dark",
       style: { "--cardface-ink": ink, "--cardface-head": headInk, "--cardface-base": face.colors[0]! },
     },
     [

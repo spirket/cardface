@@ -56,8 +56,8 @@ const rightToLeft = /^(ar|ckb|fa|he|ps|ur)\b/;
 /** The languages with their own words on the card. Any other one gets English. */
 export const locales: readonly string[] = Object.keys(list);
 
-export function localeOf(tag = "en") {
-  const lower = tag.toLowerCase().replace(/_/g, "-");
+export function localeOf(tag?: string | null) {
+  const lower = (tag || "en").toLowerCase().replace(/_/g, "-");
   const key = traditional.test(lower) ? "zh-hant" : lower.split("-")[0]!;
   const row = Object.hasOwn(list, key) ? list[key]! : list.en!;
   const [name, valid, ending, card, digits = "latn"] = row;

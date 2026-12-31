@@ -41,3 +41,10 @@ for (const file of readdirSync("dist/banks/world"))
     const bytes = gzipSync(readFileSync("dist/banks/world/" + file)).length;
     if (bytes > 55000) check(file, bytes, 55000);
   }
+
+// The types say what the tables are, and don't repeat what is in them.
+let types = 0;
+for (const file of readdirSync("dist", { recursive: true, encoding: "utf8" }))
+  if (file.endsWith(".d.ts")) types += readFileSync("dist/" + file).length;
+console.log("types", types, "bytes, of", 100000);
+if (types > 100000) throw new Error("The types are over their limit.");

@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { arts, defineBank, detect, inDigits, locales, networks, renderCard, toLatin } from "../dist/index.js";
+import {
+  arts,
+  cleanNumber,
+  defineBank,
+  detect,
+  inDigits,
+  locales,
+  networks,
+  renderCard,
+  toLatin,
+} from "../dist/index.js";
 import { loadBank, loadBankById, loadBankIds } from "../dist/banks/index.js";
 import { world } from "../dist/banks/world/index.js";
 
@@ -92,6 +102,41 @@ test("tells hidden digits from separators", () => {
   assert.equal(detect("4111 1___ ____ ____").number, "41111");
 });
 
+test("every number of every network survives any separator and script", () => {
+  // The same "random" numbers each time.
+  let seed = 7;
+  const random = (limit: number) => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % limit;
+  const separators = ["", " ", "-", "_", ".", "/", " - ", "\u00a0", "\u200c", "–", "--"];
+  const scripts = ["latn", "arab", "arabext", "deva", "thai", "fullwide"] as const;
+  for (const network of networks)
+    for (const start of network.starts)
+      for (const length of network.lengths) {
+        let number = String(typeof start === "number" ? start : start[1]);
+        while (number.length < length) number += random(10);
+        const groups = number.match(new RegExp(`.{1,${1 + random(6)}}`, "g"))!;
+        const text = inDigits(
+          groups.join(separators[random(separators.length)]),
+          scripts[random(scripts.length)]!,
+        );
+        assert.equal(cleanNumber(text), number, text);
+        assert.equal(detect(text).formatted.replaceAll(" ", ""), number, text);
+      }
+});
+
+test("any text gives digits, and a card with closed elements", () => {
+  let seed = 11;
+  const random = (limit: number) => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % limit;
+  const characters = [..."0123456789۰۱xX*•-_./ abVisa\"<>&'\u0000😀\u200fـ"];
+  for (let i = 0; i < 3000; i++) {
+    const text = Array.from({ length: random(30) }, () => characters[random(characters.length)]).join("");
+    const number = cleanNumber(text);
+    assert.match(number, /^[0-9*]{0,19}$/);
+    assert.equal(cleanNumber(number), number);
+    const html = renderCard({ number: text, name: text, expiry: text, cvc: text });
+    assert.equal(html.split("<").length, html.split(">").length, text);
+  }
+});
+
 test("reads hidden digits", () => {
   const found = detect("411111XX XXXX 1111");
   assert.equal(found.number, "411111******1111");
@@ -138,6 +183,24 @@ test("every file of the world can be read, and every bank with a look has one", 
     for (const name of list) if (name[2] === "~") assert.ok(ids.includes(name.slice(3)), name);
     for (const item of ranges.split(" ")) assert.ok(parseInt(item.split(",")[1]!, 36) < list.length);
   }
+  for (const [start, load] of Object.entries(world)) {
+    const [names, ranges] = (await load()).default;
+    const list = names.split("|");
+    let end = 0;
+    for (const item of ranges.split(" ")) {
+      const [range, place] = item.split(",");
+      const [step, more = "0"] = range!.split(".");
+      const low = end + parseInt(step!, 36);
+      end = low + parseInt(more, 36);
+      const name = list[parseInt(place!, 36)]!.slice(2);
+      for (const prefix of [low, end]) {
+        const bank = await loadBank(start + String(prefix).padStart(4, "0"));
+        // The banks of Iran come from a list of their own.
+        if (bank?.country !== "IR")
+          assert.equal(name.startsWith("~") ? "~" + bank?.id : bank?.names.en, name);
+      }
+    }
+  }
   assert.ok(banks > 17000);
   for (const id of ids) {
     const bank = (await loadBankById(id))!;
@@ -174,6 +237,9 @@ test("reads the usual ways to write an expiry", () => {
   for (const expiry of ["1229", "12/29", "12 / 2029", "122029", "12-29"])
     assert.match(renderCard({ expiry }), />12\/29</, expiry);
   assert.match(renderCard({ expiry: "1" }), />1</);
+  // The year is still being typed, or comes first.
+  assert.match(renderCard({ expiry: "12202" }), />12\/202</);
+  for (const expiry of ["140806", "1408/06"]) assert.match(renderCard({ expiry }), />1408\/06</);
 });
 
 test("the card turns for the code, unless the code is on the front", () => {
@@ -188,4 +254,5 @@ test("takes a bank and a look of your own", () => {
   const html = renderCard({ bank: acme, face: { colors: ["#654321"] } });
   assert.match(html, /data-bank="acme"/);
   assert.ok(html.includes("--cardface-base:#654321"));
+  assert.ok(!decodeURIComponent(renderCard({ face: { art: "waves", accents: [] } })).includes("undefined"));
 });

@@ -1,2 +1,3 @@
 // Made by scripts/world.py.
-export default ["USWyoming EBT", "3,0"] as const;
+const table: readonly [banks: string, ranges: string] = ["USWyoming EBT", "3,0"];
+export default table;
