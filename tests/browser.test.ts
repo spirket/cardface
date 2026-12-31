@@ -138,21 +138,26 @@ test("the demo shows cards, languages and the gallery, and sends no number", asy
   await expect(card).toContainText("بانک ملی ایران");
   await page.locator("#number").fill("4147 2048 1516 2342");
   await expect(card).toHaveAttribute("data-bank", "chase");
+  await expect(page.locator("#found")).toContainText("Chase");
+  await expect(page.locator("#found")).toContainText("Visa");
+  const written = page.locator("#written .cardface");
   for (const format of await page.locator("#formats button").all()) {
     await format.click();
-    await expect(card).toHaveAttribute("data-bank", "chase");
-    await expect(page.locator("#number")).toHaveValue((await format.textContent())!);
+    await expect(written).toHaveAttribute("data-bank", "chase");
+    await expect(page.locator("#any")).toHaveValue((await format.textContent())!);
   }
+  await expect(page.locator("#cleaned")).toContainText('// "414720******2342"');
   await page.locator("#grid").scrollIntoViewIfNeeded();
-  await expect(page.locator("#grid > button")).toHaveCount(169);
-  await page.locator("#search").fill("nubank");
-  await page.locator("#grid > button:visible").click();
-  await expect(card).toHaveAttribute("data-bank", "nubank");
+  await page.getByRole("button", { name: "Nubank" }).last().click();
+  const large = page.locator("#large .cardface");
+  await expect(large).toHaveAttribute("data-bank", "nubank");
+  await page.locator("#turn").click();
+  await expect(large).toHaveAttribute("data-flipped", "");
+  await page.locator("#close").click();
   await page.getByRole("button", { name: "Networks" }).click();
-  await page.locator("#search").fill("");
   await expect(page.locator("#grid > button")).toHaveCount(25);
   await page.getByRole("button", { name: "Vue", exact: true }).click();
-  await expect(page.locator("#code-1")).toBeVisible();
+  await expect(page.locator("#code pre").nth(1)).toBeVisible();
   assert.ok(!requests.some((request) => /4147|1516/.test(request.replaceAll("%20", ""))));
   assert.deepEqual(errors, []);
   await page.close();
@@ -177,6 +182,33 @@ test("every bank can be found by name, country and first digits", async () => {
   await page.locator("#close").click();
   await page.locator("#search").fill("zzzz");
   await expect(cards).toHaveCount(0);
+  await expect(page).toHaveURL(/\?q=zzzz$/);
+  // A whole number stays out of the address.
+  await page.locator("#search").fill("4147 2048 1516 2342");
+  await expect(count).toHaveText("1 bank");
+  await expect(page).toHaveURL(/\/banks\/$/);
+  await page.locator("#reset").click();
+  await expect(count).toHaveText("17,363 banks");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("the search of the home page opens the banks, and the guide shows its section", async () => {
+  const { page, errors } = await open();
+  await page.locator("main .search input").fill("4147-2048-1516-2342");
+  await page.locator("main .search input").press("Enter");
+  await expect(page).toHaveURL(/\?q=414720$/);
+  await page.goBack();
+  await page.locator("main .search input").fill("nubank");
+  await page.locator("main .search input").press("Enter");
+  await expect(page.locator("#search")).toHaveValue("nubank");
+  await expect(page.locator("#grid > button").first()).toContainText("Nubank");
+  await page.getByRole("link", { name: "Docs" }).click();
+  await page.locator(".manual nav").getByText("Styling").click();
+  await expect(page.locator(".manual nav [aria-current]")).toHaveText("Styling");
+  await expect(page.locator("#installation ~ .code pre:visible").first()).toHaveText(
+    "npm install @spirket/cardface",
+  );
   assert.deepEqual(errors, []);
   await page.close();
 });
