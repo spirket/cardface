@@ -296,6 +296,8 @@ test("the search of the home page opens the banks, and the guide shows its secti
   await page.locator("main .search input").fill("4147-2048-1516-2342");
   await page.locator("main .search input").press("Enter");
   await expect(page).toHaveURL(/\?q=414720$/);
+  // Firefox reports a list that is still loading when the reader leaves.
+  await expect(page.locator("#grid > button").first()).toContainText("Chase");
   await page.goBack();
   await page.locator("main .search input").fill("nubank");
   await page.locator("main .search input").press("Enter");
