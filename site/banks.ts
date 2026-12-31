@@ -129,7 +129,7 @@ async function find() {
         if (mine !== turn) return;
         if (bank)
           for (const key of [bank.id, bank.names.en])
-            if (!banks.has(`${bank.country}|${key}`)) banks.set(`${bank.country}|${key}`, number);
+            if (!banks.has(`${bank.country ?? ""}|${key}`)) banks.set(`${bank.country ?? ""}|${key}`, number);
       }
     list = list.flatMap((row): Row[] => {
       if (open > 4) return row[1].startsWith(start) ? [row] : [];

@@ -173,6 +173,18 @@ test("finds banks around the world", async () => {
   assert.equal(await loadBankById("nobody"), null);
 });
 
+test("a bank without a country in the table keeps its whole name", async () => {
+  const bank = await loadBank("639233");
+  assert.equal(bank?.names.en, "Banco Espirito Santo");
+  assert.ok(!("country" in bank!));
+  // The other cards of this bank say where it is.
+  for (const number of ["471342", "471345"]) {
+    const other = await loadBank(number);
+    assert.equal(other?.names.en, "Banka Ekonomike SH.a");
+    assert.equal(other?.country, "XK");
+  }
+});
+
 test("every file of the world can be read, and every bank with a look has one", async () => {
   const ids = await loadBankIds();
   assert.equal(new Set(ids).size, ids.length);
@@ -181,6 +193,7 @@ test("every file of the world can be read, and every bank with a look has one", 
     const [names, ranges] = (await load()).default;
     const list = names.split("|");
     banks += list.length;
+    for (const name of list) assert.match(name, /^([A-Z]{2}|  )\S/);
     for (const name of list) if (name[2] === "~") assert.ok(ids.includes(name.slice(3)), name);
     for (const item of ranges.split(" ")) assert.ok(parseInt(item.split(",")[1]!, 36) < list.length);
   }

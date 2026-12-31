@@ -147,13 +147,14 @@ export async function loadBank(value: string | number | null | undefined): Promi
     else if (prefix > table.ranges[middle * 3 + 1]!) low = middle + 1;
     else {
       const entry = table.banks[table.ranges[middle * 3 + 2]!]!;
-      const country = entry.slice(0, 2);
+      // Two spaces when the table has no country for the bank.
+      const country = entry.slice(0, 2).trim() || undefined;
       const name = entry.slice(2);
       if (name.startsWith("~")) {
         const bank = await loadBankById(name.slice(1));
-        return bank && { ...bank, country };
+        return bank && { ...bank, ...(country && { country }) };
       }
-      return { id: slug(name), names: { en: name }, country, face: faceOf(name) };
+      return { id: slug(name), names: { en: name }, ...(country && { country }), face: faceOf(name) };
     }
   }
   return null;

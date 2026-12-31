@@ -270,7 +270,7 @@ test("every bank can be found by name, country and first digits", async () => {
   const { page, errors } = await open("banks/");
   const count = page.locator("#count");
   const cards = page.locator("#grid > button");
-  await expect(count).toHaveText("17,363 banks");
+  await expect(count).toHaveText("17,362 banks");
   await expect(cards.first().locator(".cardface")).toBeVisible();
   await page.locator("#search").fill("itau");
   await expect(cards.first()).toContainText("Itaú");
@@ -279,6 +279,12 @@ test("every bank can be found by name, country and first digits", async () => {
     await expect(count).toHaveText("1 bank");
     await expect(cards.first()).toContainText("Chase");
   }
+  // The data has no country for this one.
+  await page.locator("#search").fill("639233");
+  await expect(count).toHaveText("1 bank");
+  await expect(cards.first()).toContainText("Banco Espirito Santo");
+  await page.locator("#search").fill("414720");
+  await expect(cards.first()).toContainText("Chase");
   await cards.first().click();
   await expect(page.locator("#large .cardface")).toBeVisible();
   await expect(page.locator("#bank pre")).toHaveText("await loadBankById('chase')");
@@ -291,7 +297,7 @@ test("every bank can be found by name, country and first digits", async () => {
   await expect(count).toHaveText("1 bank");
   await expect(page).toHaveURL(/\/banks\/$/);
   await page.locator("#reset").click();
-  await expect(count).toHaveText("17,363 banks");
+  await expect(count).toHaveText("17,362 banks");
   assert.deepEqual(errors, []);
   await page.close();
 });

@@ -6,13 +6,13 @@ export const words = {
     otherName: "فارسی",
     title: "Cardface — Bank card component for React, Vue and JavaScript",
     description:
-      "Draw the bank card behind a card number while the user types. 25 networks, 17,363 banks in 217 countries, 37 languages and RTL. No dependencies.",
+      "Draw the bank card behind a card number while the user types. 25 networks, 17,362 banks in 217 countries, 37 languages and RTL. No dependencies.",
     docs: "Docs",
     packages: "Packages",
     banks: "All the banks",
-    banksTitle: "Bank cards of 17,363 banks in 217 countries · Cardface",
+    banksTitle: "Bank cards of 17,362 banks in 217 countries · Cardface",
     banksDescription:
-      "Search the cards of 17,363 banks by name, country or the first digits of a card, and see how Cardface draws each one.",
+      "Search the cards of 17,362 banks by name, country or the first digits of a card, and see how Cardface draws each one.",
     banksText:
       "Search by the name of a bank or a country, or by the first six digits of a card. Banks with a card in their own colors come first. The others get their name and a steady look.",
     banksSearch: "Bank, country or first digits",
@@ -41,7 +41,7 @@ export const words = {
     samples: "Try one of these",
     ways: "However the number is written",
     sampleName: "Alex Morgan",
-    galleryTitle: "17,363 banks in 217 countries",
+    galleryTitle: "17,362 banks in 217 countries",
     galleryText:
       "Search by name, country or first digits. 169 banks have a card in their own colors, and the others get their name and a steady look.",
     tabs: ["Networks", "Banks"],
@@ -73,13 +73,13 @@ export const words = {
     otherName: "English",
     title: "Cardface — کامپوننت کارت بانکی برای React، Vue و جاوااسکریپت",
     description:
-      "هم‌زمان با تایپ شماره، کارت بانکی را با رنگ و لوگوی همان بانک نشان دهید. ۲۵ شبکه، ۱۷٬۳۶۳ بانک در ۲۱۷ کشور، ۳۷ زبان و پشتیبانی از راست‌به‌چپ.",
+      "هم‌زمان با تایپ شماره، کارت بانکی را با رنگ و لوگوی همان بانک نشان دهید. ۲۵ شبکه، ۱۷٬۳۶۲ بانک در ۲۱۷ کشور، ۳۷ زبان و پشتیبانی از راست‌به‌چپ.",
     docs: "مستندات",
     packages: "پکیج‌ها",
     banks: "همه‌ی بانک‌ها",
-    banksTitle: "کارت ۱۷٬۳۶۳ بانک در ۲۱۷ کشور · Cardface",
+    banksTitle: "کارت ۱۷٬۳۶۲ بانک در ۲۱۷ کشور · Cardface",
     banksDescription:
-      "کارت ۱۷٬۳۶۳ بانک را با نام بانک، نام کشور یا رقم‌های اول کارت پیدا کنید و ببینید Cardface هر کدام را چطور می‌کشد.",
+      "کارت ۱۷٬۳۶۲ بانک را با نام بانک، نام کشور یا رقم‌های اول کارت پیدا کنید و ببینید Cardface هر کدام را چطور می‌کشد.",
     banksText:
       "نام بانک، نام کشور یا شش رقم اول کارت را بنویسید. بانک‌هایی که کارتی با رنگ خودشان دارند اول می‌آیند. بقیه نام خود و یک ظاهر ثابت می‌گیرند.",
     banksSearch: "نام بانک، کشور یا رقم‌های اول",
@@ -108,7 +108,7 @@ export const words = {
     samples: "یکی از این‌ها را امتحان کنید",
     ways: "شماره با هر شکلی که نوشته شود",
     sampleName: "سارا محمدی",
-    galleryTitle: "۱۷٬۳۶۳ بانک در ۲۱۷ کشور",
+    galleryTitle: "۱۷٬۳۶۲ بانک در ۲۱۷ کشور",
     galleryText:
       "با نام بانک، کشور یا رقم‌های اول کارت جست‌وجو کنید. ۱۶۹ بانک کارتی با رنگ خودشان دارند و بقیه نام خود و یک ظاهر ثابت می‌گیرند.",
     tabs: ["شبکه‌ها", "بانک‌ها"],
