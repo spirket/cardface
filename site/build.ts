@@ -33,12 +33,37 @@ const core = await build({
 const size = (gzipSync(core.outputFiles[0]!.contents).length / 1024).toFixed(1);
 for (const file of ["page.css", "mark.svg", "cards.png"]) copyFileSync("site/" + file, "site-dist/" + file);
 copyFileSync("dist/style.css", "site-dist/style.css");
-writeFileSync("site-dist/banks.json", JSON.stringify(await listBanks()));
+const banks = await listBanks();
+writeFileSync("site-dist/banks.json", JSON.stringify(banks));
 const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 
 const persian = (text: string) => text.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]!).replace(".", "٫");
 const draw = async (options: CardOptions) =>
   renderCard({ bank: await loadBank(String(options.number)), ...options });
+const escape = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+// The banks as text, for readers and search engines that don't run the search: every country with
+// its number of banks, the banks that have a look of their own, and a few others where those are few.
+// Two banks of the data have no country, and the site counts 217 without them.
+const countries = new Map<string, typeof banks>();
+for (const bank of banks)
+  if (/^[A-Z]{2}$/.test(bank[0])) countries.set(bank[0], [...(countries.get(bank[0]) ?? []), bank]);
+const directory = (lang: "en" | "fa", more: string) => {
+  const place = new Intl.DisplayNames([lang], { type: "region" });
+  const number = new Intl.NumberFormat(lang);
+  return [...countries]
+    .map(([code, rows]) => [place.of(code)!, code, rows] as const)
+    .sort((a, b) => a[0].localeCompare(b[0], lang))
+    .map(([name, code, rows]) => {
+      const own = rows.filter((row) => row[3]);
+      const shown = own.length < 5 ? rows.slice(0, 5) : own;
+      // The Persian names are only on the banks of Iran, as in the list below.
+      const names = shown.map((row) => row[2].split("|").at(lang === "fa" && code === "IR" ? -1 : 0)!);
+      const rest = rows.length - shown.length;
+      return `<div><dt>${name} <small>${number.format(rows.length)}</small></dt><dd>${names.map((bank) => `<bdi>${escape(bank)}</bdi>`).join(lang === "fa" ? "، " : ", ")}${rest ? ` ${more.replace("{n}", number.format(rest))}` : ""}</dd></div>`;
+    })
+    .join("");
+};
 const attribute = (text: string) => text.replaceAll('"', "&quot;");
 
 for (const lang of ["en", "fa"] as const) {
@@ -154,7 +179,7 @@ ${body}
     t.description,
     `<main>
 <section class="hero">
-<div class="intro"><h1>${t.h1}</h1><p>${t.lead}</p></div>
+<div class="intro"><h1>${t.h1}<span class="what">${t.what}</span></h1><p>${t.lead}</p></div>
 <div class="demo">
 <div id="card">${await draw({ ...first, name: t.sampleName, locale: lang, network: null })}</div>
 <b id="try">${t.samples}</b><div id="samples" class="chips" role="group" aria-labelledby="try"></div>
@@ -201,6 +226,7 @@ ${codeBox(
 <h1>${t.banks}</h1><p>${t.banksText}</p>
 <form class="tools" role="search" onsubmit="return false"><input id="search" type="search" placeholder="${t.banksSearch}" aria-label="${t.banksSearch}" autocomplete="off" spellcheck="false" dir="auto"><select id="country" aria-label="${t.country}"><option value="">${t.allCountries}</option></select><label class="own"><input id="own" type="checkbox"> ${t.own}</label></form>
 <div class="counted"><p id="count" role="status"></p><button type="button" id="reset" hidden>${t.reset}</button></div>
+<details class="list"><summary>${t.byCountry}</summary><dl>${directory(lang, t.andMore)}</dl></details>
 <div id="grid"></div><div id="more"></div>
 </main>${dialog}`,
     "banks",
@@ -221,5 +247,32 @@ writeFileSync(
       .map((path) => `<url><loc>${base}${path}</loc></url>`)
       .join("") +
     "</urlset>",
+);
+// llms.txt lists the pages for language models, as https://llmstxt.org describes.
+writeFileSync(
+  "site-dist/llms.txt",
+  `# Cardface
+
+> Bank cards for React, Vue and plain JavaScript. It finds the network and the bank of a card number while the user types, and draws the card in the colors of the bank: 25 networks, ${banks.length.toLocaleString("en")} banks in ${countries.size} countries and 37 languages. The number never leaves the page. MIT license.
+
+Install it with \`npm install @spirket/cardface\`. React uses \`@spirket/cardface/react\`, Vue uses \`@spirket/cardface/vue\`, and all need \`@spirket/cardface/style.css\`.
+
+## The guide
+
+- [The whole guide in one Markdown file](https://raw.githubusercontent.com/spirket/cardface/main/README.md)
+- [Documentation](${base}docs/): installation, React, Vue, JavaScript, every option, languages and your own bank cards
+- [All the banks](${base}banks/): the banks of each country, with a search by name, country or first digits
+
+## The guide in Persian
+
+- [The whole guide in one Markdown file](https://raw.githubusercontent.com/spirket/cardface/main/README.fa.md)
+- [مستندات](${base}fa/docs/)
+- [همه‌ی بانک‌ها](${base}fa/banks/)
+
+## Source
+
+- [Repository](https://github.com/spirket/cardface)
+- [npm](https://www.npmjs.com/package/@spirket/cardface)
+`,
 );
 console.log("Cardface", version, "·", size, "KB after gzip");
