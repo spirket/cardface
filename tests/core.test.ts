@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   arts,
+  cleanIban,
   cleanNumber,
   defineBank,
   detect,
@@ -247,6 +248,41 @@ test("the card turns for the code, unless the code is on the front", () => {
   assert.ok(flipped(renderCard({ number: "4111", focused: "cvc" })));
   assert.ok(!flipped(renderCard({ number: "3782", focused: "cvc" })));
   assert.ok(!flipped(renderCard({ number: "4111", focused: "cvc", flipped: false })));
+});
+
+test("shows an IBAN however it is written", () => {
+  const iban = "IR062960000000100324200001";
+  for (const text of [
+    iban,
+    "IR06 2960 0000 0010 0324 2000 01",
+    "ir06-2960-0000-0010-0324-2000-01",
+    "شبا: IR۰۶ ۲۹۶۰ ۰۰۰۰ ۰۰۱۰ ۰۳۲۴ ۲۰۰۰ ۰۱",
+    "IBAN: IR06 2960 0000 0010 0324 2000 01",
+  ])
+    assert.equal(cleanIban(text), iban, text);
+  assert.equal(cleanIban("MT84 MALT 0110 0001 2345 MTLC AST0 01S"), "MT84MALT011000012345MTLCAST001S");
+  assert.equal(cleanIban(null), "");
+  assert.match(renderCard({ iban, locale: "fa" }), /cardface-iban"><span>IR06<\/span><span>2960</);
+  assert.ok(!renderCard({ iban: " " }).includes("cardface-iban"));
+});
+
+test("a mask leaves only the ends of the number and the IBAN", () => {
+  const text = (html: string, name: string) =>
+    new RegExp(`cardface-${name}".*?</div>`).exec(html)![0].replace(/^[^>]*>|<[^>]*>/g, "");
+  const card = { number: "4147204815162342", iban: "GB33BUKB20201555555555" };
+  assert.equal(text(renderCard({ ...card, mask: true }), "number"), "4147••••••••2342");
+  assert.equal(text(renderCard({ ...card, mask: true }), "iban"), "GB33••••••••••••••5555");
+  assert.equal(text(renderCard({ ...card, mask: [6, 4] }), "number"), "414720••••••2342");
+  assert.equal(text(renderCard({ ...card, mask: false }), "number"), card.number);
+  assert.match(renderCard({ ...card, mask: true }), /ending in 2342"/);
+  // Nothing of the end is told when the mask hides it.
+  assert.match(renderCard({ ...card, mask: [4, 0] }), /aria-label="Visa"/);
+  assert.ok(!renderCard({ ...card, mask: [4, 0] }).includes("2342"));
+  // While it is typed, the middle stays hidden. A shorter number that is whole shows its end.
+  assert.equal(text(renderCard({ number: "4147204815", mask: true }), "number"), "4147••••••••••••");
+  assert.equal(text(renderCard({ number: "4222222222222", mask: true }), "number"), "4222•••••2222•••");
+  assert.equal(text(renderCard({ number: "378282246310005", mask: true }), "number"), "3782•••••••0005");
+  assert.equal(text(renderCard({ number: "535522******1234", mask: true }), "number"), "5355••••••••1234");
 });
 
 test("takes a bank and a look of your own", () => {

@@ -1,11 +1,11 @@
 import { dataUri, drawFace, type Face } from "./art.js";
 import type { Bank } from "./bank.js";
 import { detect, group } from "./detect.js";
-import { inDigits, toLatin, type Digits } from "./digits.js";
+import { cleanIban, inDigits, toLatin, type Digits } from "./digits.js";
 import { localeOf, type Text } from "./locales.js";
 import { networkById } from "./networks.js";
 
-export type Field = "number" | "name" | "expiry" | "cvc";
+export type Field = "number" | "name" | "expiry" | "cvc" | "iban";
 
 export interface CardOptions {
   /** In any script, with or without spaces. `*` or `•` is a hidden digit: "411111******1111". */
@@ -14,6 +14,13 @@ export interface CardOptions {
   /** "12/28", "1228" or "12/2028". Other text is shown as it is. */
   expiry?: string | null;
   cvc?: string | number | null;
+  /** The account behind the card, above its number: "IR06 2960 …". In Iran it is the Sheba. */
+  iban?: string | null;
+  /**
+   * Hides the middle of the number and of the IBAN. `true` leaves the first four and the last four,
+   * and `[6, 4]` the first six and the last four.
+   */
+  mask?: boolean | readonly [first: number, last: number];
   /** The field that the user is in. "cvc" turns the card when its code is on the back. */
   focused?: Field | null;
   /** Shows the back or the front, whatever the focus is. */
@@ -107,7 +114,13 @@ export function view(options: CardOptions): Part {
   const bankName = bank && (bank.names[locale.language] ?? bank.names.en);
 
   const total = Math.max(network?.lengths[0] ?? 16, found.number.length);
-  const shown = found.number.replace(/\*/g, "•").padEnd(total, "•");
+  const [first, end] = options.mask === true ? [4, 4] : options.mask || [Infinity, 0];
+  const hide = (value: string, length: number) =>
+    [...value].map((char, i) => (char === "*" || (i >= first && i < length - end) ? "•" : char)).join("");
+  // A number that is still being typed has its last digits where the full one has them.
+  const visible = hide(found.number, found.valid ? found.number.length : total);
+  const shown = visible.padEnd(total, "•");
+  const iban = cleanIban(options.iban);
   const groups = group(shown, network, total);
   let place = 0;
 
@@ -134,7 +147,7 @@ export function view(options: CardOptions): Part {
       ? picture(network.logo, color, "network")
       : part("b", { class: "cardface-network", dir: "ltr" }, [network.name], network.id));
 
-  const last = found.number.length >= 8 ? found.number.slice(-4) : "";
+  const last = visible.length >= 8 ? visible.slice(-4) : "";
   const title = [bankName, network?.name].filter(Boolean).join(" ") || text.card;
 
   return part(
@@ -178,6 +191,13 @@ export function view(options: CardOptions): Part {
           part("div", { class: "cardface-chip" }, [
             bank?.chip !== false && part("img", { src: chip, alt: "", draggable: "false" }),
           ]),
+          iban &&
+            field(
+              "iban",
+              "div",
+              group(hide(iban, iban.length), null).map((four) => part("span", {}, [four])),
+              { dir: "ltr" },
+            ),
           field(
             "number",
             "div",

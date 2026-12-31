@@ -23,10 +23,10 @@ import { Card, useBank } from '@spirket/cardface/react'
 import { Card as VueCard, useBank as useVueBank } from '@spirket/cardface/vue'
 import { h } from 'vue'
 const acme = defineBank({ id: 'acme', names: { en: 'Acme' }, face: { colors: ['#123'], art: 'waves' } })
-const options: CardOptions = { number: '4111', locale: 'fa', digits: 'latn', bank: acme, face: { colors: ['#222'] } }
+const options: CardOptions = { number: '4111', locale: 'fa', digits: 'latn', iban: 'IR85', mask: [6, 4], bank: acme, face: { colors: ['#222'] } }
 export function App() {
   const bank = useBank('4111')
-  return <Card {...options} bank={bank} className="mine" onClick={() => createCard('#card', options)} />
+  return <Card {...options} bank={bank} mask className="mine" onClick={() => createCard('#card', options)} />
 }
 export const vue = () => h(VueCard, { ...options, bank: useVueBank('4111').value, class: 'mine' })
 export const bank = await loadBank('535522')

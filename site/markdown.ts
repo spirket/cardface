@@ -40,6 +40,7 @@ const ids = [
   "javascript",
   "banks",
   "saved-cards",
+  "iban-and-mask",
   "languages",
   "your-own-card",
   "number-formats",

@@ -7,7 +7,7 @@ const check = (name: string, bytes: number, limit: number) => {
   if (bytes > limit) throw new Error(name + " is over its limit.");
 };
 for (const [file, limit] of [
-  ["index.js", 17000],
+  ["index.js", 17200],
   ["react.js", 20000],
   ["vue.js", 20000],
   ["style.css", 2500],

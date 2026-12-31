@@ -231,6 +231,11 @@ test("the demo shows cards, languages and the gallery, and sends no number", asy
   await expect(card).toHaveAttribute("data-bank", "monzo");
   await page.getByRole("button", { name: "بانک ملی" }).first().click();
   await expect(card).toHaveAttribute("data-bank", "melli");
+  await expect(card.locator(".cardface-iban")).toContainText("IR00");
+  await page.locator("#mask").check();
+  await expect(card.locator(".cardface-digit")).toHaveCount(8);
+  await expect(card.locator(".cardface-iban")).not.toContainText("0170");
+  await page.locator("#mask").uncheck();
   await page.selectOption("#locale", "fa");
   await expect(card).toHaveAttribute("dir", "rtl");
   await expect(card).toContainText("بانک ملی ایران");
