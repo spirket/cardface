@@ -1,0 +1,23 @@
+Cardface
+
+Logos
+- Card networks: react-svg-credit-card-payment-icons by Marco Veríssimo Oliveira and contributors,
+  based on SVG Credit Card & Payment Icons by Aaron Fagan and contributors. Apache License 2.0.
+  https://github.com/marcovoliveira/svg-credit-card-payment-icons
+  Changed: cropped, simplified, and some colors replaced by the color of the card's text.
+- Banks outside Iran: Simple Icons. CC0 1.0. https://simpleicons.org
+- Banks of Iran: logos-per-banks, through @kashi-ui/bank-logos. CC0 1.0.
+  https://github.com/zegond/logos-per-banks
+- Blubank and Shetab: iranian-bank-list by masihgh. MIT.
+  https://github.com/masihgh/iranian-bank-list-js
+
+Card number ranges
+- Banks: binfo by Bes-js. MIT. https://www.npmjs.com/package/binfo
+- Networks: credit-card-type by Braintree and creditcards-types. MIT.
+  https://github.com/braintree/credit-card-type
+- Banks of Iran: @kashi-ui/persian, ir-banks-info and iranian-bank-list. MIT.
+
+The texts of these licenses are in the folder "licenses".
+
+Names and logos are trademarks of their owners. They are here only to show which card a number
+belongs to. No bank or network made, checked or approved this package.

@@ -1,0 +1,99 @@
+{
+  "name": "@spirket/cardface",
+  "version": "0.1.0",
+  "description": "Credit card and bank card component for React, Vue and JavaScript: live card preview for payment forms and saved cards, with 25 card networks, 17,326 banks in 217 countries, 37 languages and RTL.",
+  "type": "module",
+  "author": "Morteza Negahi",
+  "license": "MIT",
+  "keywords": [
+    "credit-card",
+    "bank-card",
+    "debit-card",
+    "payment-card",
+    "react-credit-card",
+    "react-credit-cards",
+    "vue-credit-card",
+    "credit-card-component",
+    "credit-card-preview",
+    "credit-card-form",
+    "credit-card-type",
+    "card-number",
+    "bin-lookup",
+    "iin",
+    "luhn",
+    "visa",
+    "mastercard",
+    "amex",
+    "unionpay",
+    "rupay",
+    "shetab",
+    "payment",
+    "checkout",
+    "react",
+    "vue",
+    "vue3",
+    "nextjs",
+    "i18n",
+    "rtl",
+    "typescript"
+  ],
+  "files": [
+    "dist",
+    "NOTICE",
+    "licenses"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./banks": "./dist/banks/index.js",
+    "./react": "./dist/react.js",
+    "./vue": "./dist/vue.js",
+    "./style.css": "./dist/style.css"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.27",
+    "prettier": "^3",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "^5.9",
+    "vue": "^3.5"
+  },
+  "scripts": {
+    "build": "tsc && cp src/style.css dist/",
+    "prepack": "npm run build",
+    "site": "npm run build && node site/build.ts",
+    "test": "npm run site && tsc -p tsconfig.site.json && node --test tests/*.test.ts && node tests/size.ts",
+    "consumer": "sh tests/consumer.sh",
+    "preview": "npm run site && node site/serve.ts"
+  },
+  "homepage": "https://spirket.github.io/cardface/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spirket/cardface.git"
+  },
+  "bugs": {
+    "url": "https://github.com/spirket/cardface/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
