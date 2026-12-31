@@ -119,7 +119,7 @@ for (const [name, source] of Object.entries(apps))
   });
 
 for (const width of [320, 1280])
-  for (const path of ["", "fa/", "docs/", "fa/docs/"])
+  for (const path of ["", "fa/", "docs/", "fa/docs/", "banks/", "fa/banks/"])
     test(`the page /${path} fits ${width} pixels`, async () => {
       const { page, errors } = await open(path, width);
       assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= width);
@@ -138,6 +138,11 @@ test("the demo shows cards, languages and the gallery, and sends no number", asy
   await expect(card).toContainText("بانک ملی ایران");
   await page.locator("#number").fill("4147 2048 1516 2342");
   await expect(card).toHaveAttribute("data-bank", "chase");
+  for (const format of await page.locator("#formats button").all()) {
+    await format.click();
+    await expect(card).toHaveAttribute("data-bank", "chase");
+    await expect(page.locator("#number")).toHaveValue((await format.textContent())!);
+  }
   await page.locator("#grid").scrollIntoViewIfNeeded();
   await expect(page.locator("#grid > button")).toHaveCount(169);
   await page.locator("#search").fill("nubank");
@@ -149,6 +154,29 @@ test("the demo shows cards, languages and the gallery, and sends no number", asy
   await page.getByRole("button", { name: "Vue", exact: true }).click();
   await expect(page.locator("#code-1")).toBeVisible();
   assert.ok(!requests.some((request) => /4147|1516/.test(request.replaceAll("%20", ""))));
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("every bank can be found by name, country and first digits", async () => {
+  const { page, errors } = await open("banks/");
+  const count = page.locator("#count");
+  const cards = page.locator("#grid > button");
+  await expect(count).toHaveText("17,363 banks");
+  await expect(cards.first().locator(".cardface")).toBeVisible();
+  await page.locator("#search").fill("itau");
+  await expect(cards.first()).toContainText("Itaú");
+  for (const digits of ["4147-20", "۴۱۴۷۲۰", "4147_2099"]) {
+    await page.locator("#search").fill(digits);
+    await expect(count).toHaveText("1 bank");
+    await expect(cards.first()).toContainText("Chase");
+  }
+  await cards.first().click();
+  await expect(page.locator("#large .cardface")).toBeVisible();
+  await expect(page.locator("#bank pre")).toHaveText("await loadBankById('chase')");
+  await page.locator("#close").click();
+  await page.locator("#search").fill("zzzz");
+  await expect(cards).toHaveCount(0);
   assert.deepEqual(errors, []);
   await page.close();
 });

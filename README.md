@@ -13,7 +13,7 @@ Cardface draws the bank card behind a card number. It finds the network and the 
 Use it next to a payment form, so that people see that they typed the right card, or in a list of saved cards.
 
 - 25 networks, such as Visa, Mastercard, UnionPay, RuPay, Mir, Troy, mada and Shetab.
-- 17,326 banks in 217 countries. 169 of them, such as Chase, Monzo, Nubank, ICBC, SBI and Bank Melli, have a card in their own colors. The others get their name and a steady look.
+- 17,363 banks in 217 countries. 169 of them, such as Chase, Monzo, Nubank, ICBC, SBI and Bank Melli, have a card in their own colors. The others get their name and a steady look.
 - Numbers in any script, such as `4111`, `۴۱۱۱`, `٤١١١` and `४१११`, both typed and shown.
 - The number never leaves the page. The list of banks is in the package, and only the part that a card needs is loaded.
 
@@ -145,7 +145,7 @@ await loadBankById('nubank') // when your own data has the bank
 await loadBankIds() // the 169 banks with a card in their own colors
 ```
 
-The list is in 81 files, one for each first two digits, and your bundler loads the one that the card needs. The largest is about 50 KB after gzip. No service is asked.
+The list is in 81 files, one for each first two digits, and your bundler loads the one that the card needs. The largest is about 50 KB after gzip. No service is asked. [All the banks](https://spirket.github.io/cardface/banks/) shows the card of each one, with a search by name, country and first digits.
 
 Banks get and trade number ranges all the time, and no public list has every one of them. Use the bank for the look of the card, not for a decision about a payment.
 
@@ -218,9 +218,33 @@ createCard('#card', { number: '4111111111111111', bank: acme })
 |---|---|
 | `colors` | One color, or a gradient from the top left to the bottom right. |
 | `ink` | The color of the text. White by default. |
-| `art` | The drawing: `arcs`, `bands`, `chevrons`, `discs`, `dots`, `facets`, `globe`, `glow`, `guilloche`, `hexagons`, `leaves`, `lines`, `peaks`, `rays`, `rosette`, `sails`, `skyline`, `stars` or `waves`. |
+| `art` | The drawing: `arcs`, `bands`, `chevrons`, `discs`, `dots`, `facets`, `globe`, `glow`, `guilloche`, `hexagons`, `leaves`, `lines`, `peaks`, `rays`, `rosette`, `sails`, `skyline`, `stars`, `waves`, `stripes`, `curves`, `ribbons`, `patches`, `bars` or `forward`. |
 | `accents` | The colors of the drawing. |
 | `band`, `bandInk` | A strip behind the name of the bank, and the color of the text on it. |
+
+## How a number can be written
+
+The user can type or paste a number in any of these ways, and the card, the network and the bank are the same. Spaces, dashes, underscores, dots, slashes and invisible characters between the digits don't matter.
+
+| Written as | On the card |
+|---|---|
+| `4111-1111-1111-1111` | `4111 1111 1111 1111` |
+| `4111_1111_1111_1111` | `4111 1111 1111 1111` |
+| `4111.1111.1111.1111` or `4111/1111/1111/1111` | `4111 1111 1111 1111` |
+| `4111111111111111` or `41 11 1111-1111_1111` | `4111 1111 1111 1111` |
+| `۴۱۱۱-۱۱۱۱-۱۱۱۱-۱۱۱۱` | `4111 1111 1111 1111` |
+| `Visa: 4111 1111 1111 1111 exp 12/29` | `4111 1111 1111 1111` |
+| `3782-822463-10005` | `3782 822463 10005` |
+| `5355-22**-****-1234`, `5355 22XX XXXX 1234` or `5355 22__ ____ 1234` | `5355 22•• •••• 1234` |
+
+`cleanNumber` gives only the digits, with `*` for each hidden one, such as for your own form.
+
+```ts
+import { cleanNumber } from '@spirket/cardface'
+
+cleanNumber('4111-1111_1111 1111') // '4111111111111111'
+cleanNumber('5355-22**-****-1234') // '535522******1234'
+```
 
 ## Checking a number
 

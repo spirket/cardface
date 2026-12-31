@@ -222,6 +222,52 @@ const drawings = {
       const x = 380 + i * 130;
       return shape(`M${x} 0h95l130 270l-130 270h-95l130 -270Z`, c[i % c.length]!, 0.3 + i * 0.12);
     }),
+  /** Stripes from side to side, in all of the colors. */
+  stripes: (c: string[]) =>
+    c.map((color, i) => shape(`M0 ${n((i * H) / c.length)}h${W}V${H}H0Z`, color)).join(""),
+  /** A few thick curves. */
+  curves: (c: string[]) =>
+    times(4, (i) =>
+      strokes(
+        `M${-20 + i * 90} ${H + 20}C${120 + i * 70} ${300 - i * 30} ${380 + i * 60} ${330 - i * 60} ${W + 20} ${170 - i * 70}`,
+        c[i % c.length]!,
+        5,
+        0.8,
+      ),
+    ),
+  /** Wide ribbons along the left side. */
+  ribbons: (c: string[]) =>
+    c
+      .map((color, i) =>
+        strokes(
+          `M${-60 + i * 62} ${H + 40}C${40 + i * 62} 400 ${-90 + i * 62} 240 ${90 + i * 62} -40`,
+          color,
+          44,
+          0.9,
+        ),
+      )
+      .join(""),
+  /** Large round patches of color in the corners. */
+  patches: (c: string[]) =>
+    [
+      [540, 640, 210],
+      [800, 560, 260],
+      [620, -60, 190],
+    ]
+      .map(([x, y, r], i) => shape(ring(x!, y!, r!), c[i % c.length]!, i < 2 ? 0.95 : 0.6))
+      .join(""),
+  /** Standing bars with round ends. */
+  bars: (c: string[]) =>
+    times(
+      6,
+      (i) =>
+        `<rect x="${430 + i * 66}" y="${n(120 + noise(i + 2) * 190)}" width="48" height="${n(130 + noise(i + 9) * 150)}" rx="24" fill="${c[i % c.length]}" opacity=".55"/>`,
+    ),
+  /** One large arrow. */
+  forward: (c: string[]) =>
+    times(2, (i) =>
+      shape(`M${330 + i * 190} 0h150l190 270l-190 270h-150l190 -270Z`, c[i % c.length]!, i ? 0.95 : 0.8),
+    ),
   /** Sails, one behind the other. */
   sails: (c: string[]) =>
     times(5, (i) =>
