@@ -1,2 +1,3 @@
 // Made by scripts/world.py.
-export default ["CAMbna Canadaconsumer Finance", "go.2r,0"] as const;
+const table: readonly [banks: string, ranges: string] = ["CAMbna Canadaconsumer Finance", "go.2r,0"];
+export default table;

@@ -1,2 +1,3 @@
 // Made by scripts/world.py.
-export default ["TR~akbank", "k7,0"] as const;
+const table: readonly [banks: string, ranges: string] = ["TR~akbank", "k7,0"];
+export default table;

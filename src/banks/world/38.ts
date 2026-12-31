@@ -1,2 +1,3 @@
 // Made by scripts/world.py.
-export default ["US~citi|BR~itau|INKalupur Commercial Bank|MX~citi", "3i,2 158,0 1x6,1 14,1 k,1 1f4,3 2,0 7,0 2ai,0"] as const;
+const table: readonly [banks: string, ranges: string] = ["US~citi|BR~itau|INKalupur Commercial Bank|MX~citi", "3i,2 158,0 1x6,1 14,1 k,1 1f4,3 2,0 7,0 2ai,0"];
+export default table;

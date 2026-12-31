@@ -122,9 +122,9 @@ def main(source):
             end = high
         names = "|".join(country + name.replace("|", "/") for name, country in banks)
         (OUT / f"{start}.ts").write_text(
-            "// Made by scripts/world.py.\nexport default "
+            "// Made by scripts/world.py.\nconst table: readonly [banks: string, ranges: string] = "
             + json.dumps([names, " ".join(text)], ensure_ascii=False)
-            + " as const;\n"
+            + ";\nexport default table;\n"
         )
     starts = sorted(files)
     (OUT / "index.ts").write_text(

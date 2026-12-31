@@ -3,6 +3,7 @@ import { createElement, useEffect, useState, type HTMLAttributes, type ReactElem
 import { view, type CardOptions, type Part } from "./view.js";
 import type { Bank } from "./bank.js";
 import { loadBank } from "./banks/index.js";
+import { cleanNumber } from "./digits.js";
 export * from "./index.js";
 
 export type CardProps = CardOptions & Omit<HTMLAttributes<HTMLDivElement>, keyof CardOptions | "children">;
@@ -23,39 +24,31 @@ const element = (part: Part, key?: number): ReactElement =>
     ...part.children.map((child, i) => (typeof child === "string" ? child : element(child, i))),
   );
 
+// The options are for the card, and every other prop is for its element.
+const fields = Object.keys({
+  number: 1,
+  name: 1,
+  expiry: 1,
+  cvc: 1,
+  focused: 1,
+  flipped: 1,
+  locale: 1,
+  digits: 1,
+  bank: 1,
+  network: 1,
+  text: 1,
+  face: 1,
+} satisfies Record<keyof CardOptions, 1>) as (keyof CardOptions)[];
+
 /** A bank card. Classes, styles and listeners go to its element. */
 export function Card(props: CardProps): ReactElement {
-  const {
-    number,
-    name,
-    expiry,
-    cvc,
-    focused,
-    flipped,
-    locale,
-    digits,
-    bank,
-    network,
-    text,
-    face,
-    className,
-    style,
-    ...rest
-  } = props;
-  const root = view({
-    number,
-    name,
-    expiry,
-    cvc,
-    focused,
-    flipped,
-    locale,
-    digits,
-    bank,
-    network,
-    text,
-    face,
-  } as CardOptions);
+  const { className, style, ...rest } = props;
+  const options: Record<string, unknown> = {};
+  for (const name of fields) {
+    options[name] = props[name];
+    delete rest[name];
+  }
+  const root = view(options as CardOptions);
   const own = rename(root.attrs) as { className: string; style: object };
   return createElement(
     "div",
@@ -71,16 +64,17 @@ export function Card(props: CardProps): ReactElement {
 
 /** The bank of a number that is being typed, or null until it is known. */
 export function useBank(number: string | number | null | undefined): Bank | null {
-  const [bank, setBank] = useState<Bank | null>(null);
+  const [found, setFound] = useState<{ start: string; bank: Bank | null }>();
+  // The bank follows the first eight digits at most, and most of them the first six.
+  const start = cleanNumber(number).slice(0, 8);
   useEffect(() => {
     let current = true;
-    loadBank(number).then(
-      (found) => current && setBank(found),
-      () => current && setBank(null),
-    );
+    const set = (bank: Bank | null) => current && setFound({ start, bank });
+    loadBank(start).then(set, () => set(null));
     return () => {
       current = false;
     };
-  }, [number]);
-  return bank;
+  }, [start]);
+  // While another bank is loading, the card must not keep the last one.
+  return found?.start.slice(0, 6) === start.slice(0, 6) ? found.bank : null;
 }

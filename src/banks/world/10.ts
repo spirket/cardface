@@ -1,2 +1,3 @@
 // Made by scripts/world.py.
-export default ["CACastle Building Centres - TDFS|IN~sbi|IDBCA Bank|IDBNI Bank|USClearview Federal Credit Union|CALuxury Jewellery Class (LJC) - TDFS|ESIberia Lineas Aereas de Espana", "1,1 7b,2 nc,3 204.2r,4 5m.rq,5 2.8a,0 2t.gn,0 15p.2r,6"] as const;
+const table: readonly [banks: string, ranges: string] = ["CACastle Building Centres - TDFS|IN~sbi|IDBCA Bank|IDBNI Bank|USClearview Federal Credit Union|CALuxury Jewellery Class (LJC) - TDFS|ESIberia Lineas Aereas de Espana", "1,1 7b,2 nc,3 204.2r,4 5m.rq,5 2.8a,0 2t.gn,0 15p.2r,6"];
+export default table;

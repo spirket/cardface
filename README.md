@@ -280,7 +280,7 @@ card.valid // true
 | `text` | Your own `name`, `valid`, `ending` and `card`. |
 | `face` | Your own colors and drawing for this card. |
 
-In React and Vue, a class, a style and listeners go to the element of the card.
+In React and Vue, a class, a style and listeners go to the element of the card. In plain JavaScript, set them on `card.element`. They stay when the card changes.
 
 ## Styling
 

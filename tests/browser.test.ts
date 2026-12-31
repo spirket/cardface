@@ -1,7 +1,14 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
-import { chromium, expect, type Browser, type Page } from "@playwright/test";
+import { chromium, expect, firefox, webkit, type Browser, type Page } from "@playwright/test";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { createSSRApp, h } from "vue";
+import { renderToString as renderVue } from "vue/server-renderer";
+import { loadBankById } from "../dist/banks/index.js";
+import { Card as ReactCard } from "../dist/react.js";
+import { Card as VueCard } from "../dist/vue.js";
 import { serve } from "../site/serve.ts";
 
 const server = serve();
@@ -12,7 +19,9 @@ before(async () => {
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("The server has no port.");
   url = `http://127.0.0.1:${address.port}/`;
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const engine = { chromium, firefox, webkit }[process.env.BROWSER ?? "chromium"];
+  if (!engine) throw new Error("BROWSER is chromium, firefox or webkit.");
+  browser = await engine.launch({ executablePath: process.env.CHROMIUM_PATH });
 });
 after(async () => {
   await browser?.close();
@@ -69,6 +78,48 @@ const apps: Record<string, string> = {
     cvc.onfocus = () => card.update({ focused: "cvc" }); cvc.onblur = () => card.update({ focused: null });`,
 };
 
+const define = {
+  "process.env.NODE_ENV": '"development"',
+  __VUE_OPTIONS_API__: "false",
+  __VUE_PROD_DEVTOOLS__: "false",
+  __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
+};
+
+/** Opens an application from files of its own, as a real one is, with a hold on the ones it loads later. */
+async function deploy(contents: string, policy = "", body = "") {
+  const { outputFiles } = await build({
+    stdin: { contents, resolveDir: "." },
+    bundle: true,
+    splitting: true,
+    format: "esm",
+    outdir: "/",
+    write: false,
+    define,
+  });
+  const files = new Map(outputFiles.map((file) => [file.path.replaceAll("\\", "/"), file.text]));
+  const { page, errors } = await open(null);
+  let held: Promise<void> | undefined;
+  await page.route("http://shop.test/**", async (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === "/")
+      return route.fulfill({
+        contentType: "text/html; charset=utf-8",
+        headers: policy ? { "content-security-policy": policy } : {},
+        body: `<!doctype html><link rel="stylesheet" href="/style.css"><body>${body}<script type="module" src="/stdin.js"></script>`,
+      });
+    if (pathname === "/style.css") return route.fulfill({ path: "dist/style.css" });
+    await held;
+    return route.fulfill({ contentType: "text/javascript", body: files.get(pathname) ?? "" });
+  });
+  await page.goto("http://shop.test/");
+  const hold = () => {
+    let release!: () => void;
+    held = new Promise((resolve) => (release = resolve));
+    return release;
+  };
+  return { page, errors, hold };
+}
+
 async function run(page: Page, contents: string) {
   const { outputFiles } = await build({
     stdin: { contents, resolveDir: "." },
@@ -76,12 +127,7 @@ async function run(page: Page, contents: string) {
     format: "iife",
     write: false,
     logLevel: "silent",
-    define: {
-      "process.env.NODE_ENV": '"development"',
-      __VUE_OPTIONS_API__: "false",
-      __VUE_PROD_DEVTOOLS__: "false",
-      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
-    },
+    define,
   });
   await page.setContent("<!doctype html><body></body>");
   await page.addStyleTag({ path: "dist/style.css" });
@@ -109,14 +155,66 @@ for (const [name, source] of Object.entries(apps))
     await expect(card).toHaveAttribute("data-flipped", "");
     await expect(page.locator(".cardface-front")).toBeHidden();
     await expect(page.locator(".cardface-back")).toBeVisible();
-    if (name !== "JavaScript") {
-      await expect(page.locator("#it.cardface.mine")).toHaveCSS("opacity", "0.9");
-    }
+    await expect(page.locator("#it.cardface.mine")).toHaveCSS("opacity", "0.9");
     const box = (await card.boundingBox())!;
     assert.ok(Math.abs(box.width / box.height - 1.5852) < 0.02);
     assert.deepEqual(errors, []);
     await page.close();
   });
+
+for (const name of ["React", "Vue"])
+  test(`${name} drops the last bank while the next one loads`, async () => {
+    const { page, errors, hold } = await deploy(apps[name]!);
+    const card = page.locator(".cardface");
+    await page.locator("#number").fill("603799");
+    await expect(card).toHaveAttribute("data-bank", "melli");
+    const release = hold();
+    await page.locator("#number").fill("535522");
+    await expect(card).toHaveAttribute("data-network", "mastercard");
+    await expect(card).not.toHaveAttribute("data-bank");
+    release();
+    await expect(card).toHaveAttribute("data-bank", "monzo");
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+test("the card is whole under a strict content security policy", async () => {
+  const policy = "default-src 'self'; img-src 'self' data:";
+  const { page, errors } = await deploy(
+    `import { createCard } from "./dist/index.js";
+    createCard("#place", { number: "4111" }).update({ number: "3782", face: { ink: "#123456" } });`,
+    policy,
+    '<div id="place"></div>',
+  );
+  await expect(page.locator(".cardface")).toHaveCSS("color", "rgb(18, 52, 86)");
+  await expect(page.locator(".cardface-art")).toHaveCSS("background-image", /^url\("data:image/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("React and Vue take over the card of the server", async () => {
+  const bank = await loadBankById("melli");
+  const options = { number: "603799******1234", name: "سارا", expiry: "1408/06", locale: "fa", bank };
+  const react = renderToString(createElement(ReactCard, options));
+  const vue = await renderVue(createSSRApp({ render: () => h(VueCard, options) }));
+  const { page, errors } = await deploy(
+    `import { createElement } from "react";
+    import { hydrateRoot } from "react-dom/client";
+    import { createSSRApp, h } from "vue";
+    import { Card as ReactCard } from "./dist/react.js";
+    import { Card as VueCard } from "./dist/vue.js";
+    const options = ${JSON.stringify(options)};
+    hydrateRoot(document.querySelector("#react"), createElement(ReactCard, { ...options }));
+    createSSRApp({ render: () => h(VueCard, options) }).mount("#vue");
+    setTimeout(() => (document.title = "ready"), 200);`,
+    "",
+    `<div id="react">${react}</div><div id="vue">${vue}</div>`,
+  );
+  await expect(page).toHaveTitle("ready");
+  await expect(page.locator(".cardface")).toHaveCount(2);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
 
 for (const width of [320, 1280])
   for (const path of ["", "fa/", "docs/", "fa/docs/", "banks/", "fa/banks/"])
@@ -198,6 +296,8 @@ test("the search of the home page opens the banks, and the guide shows its secti
   await page.locator("main .search input").fill("4147-2048-1516-2342");
   await page.locator("main .search input").press("Enter");
   await expect(page).toHaveURL(/\?q=414720$/);
+  // Firefox reports a list that is still loading when the reader leaves.
+  await expect(page.locator("#grid > button").first()).toContainText("Chase");
   await page.goBack();
   await page.locator("main .search input").fill("nubank");
   await page.locator("main .search input").press("Enter");

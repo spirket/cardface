@@ -22,17 +22,12 @@ const css = (style: Record<string, string>) =>
     .map(([name, value]) => `${name}:${value}`)
     .join(";");
 
-const attributes = (part: Part): [string, string][] =>
-  Object.entries(part.attrs).flatMap(([name, value]) =>
-    value === undefined ? [] : [[name, typeof value === "string" ? value : css(value)]],
-  );
-
-const keys = new WeakMap<Node, string | undefined>();
+// What each element was drawn from, so that a change touches only what the card itself has set.
+const drawn = new WeakMap<Node, Part>();
 
 function build(part: Part | string): Node {
   if (typeof part === "string") return document.createTextNode(part);
   const element = document.createElement(part.tag);
-  keys.set(element, part.key);
   patch(element, part);
   return element;
 }
@@ -40,21 +35,30 @@ function build(part: Part | string): Node {
 const fits = (node: Node, part: Part | string) =>
   typeof part === "string"
     ? node.nodeType === 3
-    : node.nodeName.toLowerCase() === part.tag && keys.get(node) === part.key;
+    : node.nodeName.toLowerCase() === part.tag && drawn.get(node)?.key === part.key;
 
-function patch(element: Element, part: Part): void {
-  const next = attributes(part);
-  for (const [name, value] of next)
-    if (element.getAttribute(name) !== value) element.setAttribute(name, value);
-  for (const { name } of [...element.attributes])
-    if (!next.some(([kept]) => kept === name)) element.removeAttribute(name);
+function patch(element: HTMLElement, part: Part): void {
+  const before = drawn.get(element)?.attrs ?? {};
+  drawn.set(element, part);
+  for (const name in { ...before, ...part.attrs }) {
+    const value = part.attrs[name];
+    // Set one by one, because a content security policy can refuse a whole style attribute.
+    if (typeof value === "object")
+      for (const key in value) {
+        if ((before[name] as typeof value | undefined)?.[key] !== value[key])
+          element.style.setProperty(key, value[key]!);
+      }
+    else if (value === before[name]) continue;
+    else if (value === undefined) element.removeAttribute(name);
+    else element.setAttribute(name, value);
+  }
   part.children.forEach((child, i) => {
     const node = element.childNodes[i];
     if (!node) element.append(build(child));
     else if (!fits(node, child)) node.replaceWith(build(child));
     else if (typeof child === "string") {
       if (node.nodeValue !== child) node.nodeValue = child;
-    } else patch(node as Element, child);
+    } else patch(node as HTMLElement, child);
   });
   while (element.childNodes.length > part.children.length) element.lastChild!.remove();
 }
@@ -82,8 +86,10 @@ const escape = (text: string) => text.replace(/[&<>"]/g, (char) => `&#${char.cha
 export function renderCard(options: CardOptions = {}): string {
   const print = (part: Part | string): string => {
     if (typeof part === "string") return escape(part);
-    const open = attributes(part)
-      .map(([name, value]) => ` ${name}="${escape(value)}"`)
+    const open = Object.entries(part.attrs)
+      .map(([name, value]) =>
+        value === undefined ? "" : ` ${name}="${escape(typeof value === "string" ? value : css(value))}"`,
+      )
       .join("");
     return part.tag === "img"
       ? `<img${open}>`
