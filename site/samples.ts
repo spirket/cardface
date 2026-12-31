@@ -9,9 +9,12 @@ export const complete = (start: string, length = 16) => {
 };
 
 export const samples: [name: string, start: string, length?: number][] = [
+  // First digits without a bank, so that the card is the one of the network.
+  ["Visa", "400000"],
+  ["Mastercard", "512022"],
+  ["American Express", "378282", 15],
   ["Monzo", "535522"],
   ["Chase", "414720"],
-  ["American Express", "378282", 15],
   ["Nubank", "516220"],
   ["SBI", "607431"],
   ["بانک ملی", "603799"],
