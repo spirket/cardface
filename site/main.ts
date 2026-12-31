@@ -70,17 +70,15 @@ const chip = (text: string) => {
 const press = (button: Element | null, group = list) => {
   for (const other of group.children) other.setAttribute("aria-pressed", String(other === button));
 };
-for (const [label, start, length] of lang === "fa"
-  ? [samples[5]!, ...samples.filter((_, i) => i !== 5)]
-  : samples) {
+for (const [label, start, length] of samples) {
   const button = chip(label);
   button.onclick = () => {
     press(button);
     fill(complete(start, length));
   };
   list.append(button);
+  if (createSample(lang).number.replaceAll(" ", "") === complete(start, length)) press(button);
 }
-press(list.firstElementChild);
 
 function fill(number: string) {
   const values = {
@@ -134,20 +132,20 @@ any.addEventListener("input", () => {
 // A few cards from around the world. The page of the banks has the others.
 const grid = $("#grid");
 const featured =
-  "revolut chase nubank hsbc sbi melli icbc wise gtbank alrajhi commbank bunq rakuten garanti monzo".split(
-    " ",
-  );
+  "chase:414720 nubank:516220 revolut:404443 hsbc:401039 sbi:607431 melli:603799 icbc:622202 wise:410558 gtbank:539983 alrajhi:458456 commbank:402280 bunq:511580 rakuten:525023 garanti:401738 monzo:535522"
+    .split(" ")
+    .map((item) => item.split(":") as [id: string, start: string]);
 type Item = { name: string; about: string; code: string; options: CardOptions };
 const groups: (() => Promise<Item[]>)[] = [
   async () =>
-    (await Promise.all(featured.map((id) => loadBankById(id)))).flatMap((bank) =>
+    (await Promise.all(featured.map(([id]) => loadBankById(id)))).flatMap((bank, i) =>
       bank
         ? [
             {
               name: bank.names[lang] ?? bank.names.en,
               about: bank.country ? place(bank.country) : "",
               code: `await loadBankById('${bank.id}')`,
-              options: { number: "************4821", bank, network: bank.network ?? null },
+              options: { number: featured[i]![1] + "******4821", bank },
             },
           ]
         : [],
