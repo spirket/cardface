@@ -30,6 +30,8 @@ Card.props = {
   name: String,
   expiry: String,
   cvc: [String, Number],
+  iban: String,
+  mask: [Boolean, Array],
   focused: String,
   // Without a default, Vue turns a missing boolean into false.
   flipped: { type: Boolean, default: undefined },

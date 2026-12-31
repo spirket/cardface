@@ -170,6 +170,23 @@ createCard('#card', {
 })
 ```
 
+## IBAN and hidden digits
+
+`iban` shows the account above the card number. It can be the IBAN of any country, written in any way. In Iran it is the Sheba.
+
+```tsx
+<Card number="6037991899731234" iban="IR062960000000100324200001" name="Sara Mohammadi" bank={bank} />
+```
+
+`mask` hides the middle of the number and of the IBAN, so you can give the card the whole number and show a part of it. `true` leaves the first four and the last four. To choose, give the two counts.
+
+```tsx
+<Card number={number} iban={iban} bank={bank} mask />
+<Card number={number} bank={bank} mask={[6, 4]} />
+```
+
+The hidden digits aren't in the HTML of the card either. The page still has them in your own data, so for a saved card, send only the masked number from the server.
+
 ## Languages and digits
 
 `locale` sets the words, the direction, the digits and the name of the bank. A language without its own words gets English.
@@ -271,6 +288,8 @@ card.valid // true
 | `name` | The name on the card. |
 | `expiry` | `12/29`, `1229` or `12/2029`. Other text, such as `1408/06`, is shown as it is. |
 | `cvc` | The security code. |
+| `iban` | The IBAN of the account, above the number. |
+| `mask` | `true` shows only the first four and the last four of the number and the IBAN. `[6, 4]` shows the first six and the last four. |
 | `focused` | `number`, `name`, `expiry` or `cvc`. Marks the field, and turns the card for `cvc`. |
 | `flipped` | `true` shows the back and `false` the front, whatever the focus is. |
 | `bank` | A bank from `useBank`, `loadBank` or `defineBank`. |

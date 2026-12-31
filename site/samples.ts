@@ -25,4 +25,5 @@ export const createSample = (lang: "en" | "fa") => ({
   number: detect(complete(lang === "fa" ? "603799" : "535522")).formatted,
   expiry: lang === "fa" ? "1408/06" : "12/29",
   cvc: "123",
+  iban: lang === "fa" ? "IR00 0170 0000 0000 1234 5678 90" : "",
 });

@@ -40,6 +40,16 @@ export function inDigits(text: string, digits: Digits): string {
   return zero === zeros.latn ? text : text.replace(/[0-9]/g, (d) => String.fromCharCode(zero + +d));
 }
 
+/** The letters and digits of an IBAN: "ir06 2960-0000 …" is "IR0629600000…". `*` is a hidden place. */
+export function cleanIban(value: string | null | undefined): string {
+  return toLatin(value ?? "")
+    .toUpperCase()
+    .replace(/[•●∗#]/g, "*")
+    .replace(/[^0-9A-Z*]/g, "")
+    .replace(/^(IBAN|SHEBA)/, "")
+    .slice(0, 34);
+}
+
 /**
  * Only the digits and the hidden places of a card number: "4111-11**_**** 1234" is "411111******1234".
  * Spaces, dashes, underscores, dots, slashes and invisible characters between the digits don't matter.

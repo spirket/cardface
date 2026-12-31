@@ -30,6 +30,8 @@ const fields = Object.keys({
   name: 1,
   expiry: 1,
   cvc: 1,
+  iban: 1,
+  mask: 1,
   focused: 1,
   flipped: 1,
   locale: 1,

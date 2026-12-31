@@ -3,7 +3,7 @@ import { view, type CardOptions, type Part } from "./view.js";
 export { arts, type Art, type Face } from "./art.js";
 export { defineBank, type Bank } from "./bank.js";
 export { detect, type Detected } from "./detect.js";
-export { cleanNumber, inDigits, toLatin, type Digits } from "./digits.js";
+export { cleanIban, cleanNumber, inDigits, toLatin, type Digits } from "./digits.js";
 export { locales, type Text } from "./locales.js";
 export { networks, type Network } from "./networks.js";
 export type { CardOptions, Field } from "./view.js";

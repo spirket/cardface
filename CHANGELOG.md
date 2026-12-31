@@ -1,7 +1,9 @@
 # Changelog
 
-## 0.1.1
+## 0.2.0
 
+- `iban` shows the account above the card number, for any country. In Iran it is the Sheba. `cleanIban` gives it without spaces and other separators.
+- `mask` hides the middle of the number and of the IBAN: `true` leaves the first four and the last four, and `[6, 4]` the first six and the last four. The hidden digits aren't in the HTML either.
 - `createCard` keeps the classes, styles and other attributes that you set on `card.element`. An update took them off before.
 - `createCard` works under a content security policy without `'unsafe-inline'`, as the guide says. The card had no colors there before.
 - `useBank` gives `null` while the bank of another number is loading. On a slow connection, the card kept the last bank before.

@@ -3,7 +3,7 @@ import { loadBank, loadBankById } from "../dist/banks/index.js";
 import { $, enlarge, lang, place, say } from "./page.js";
 import { complete, createSample, samples } from "./samples.js";
 
-const fields = ["number", "name", "expiry", "cvc"] as const;
+const fields = ["number", "name", "expiry", "cvc", "iban"] as const;
 const input = (name: Field) => $<HTMLInputElement>(`#${name}`);
 const list = $("#samples");
 const locale = $<HTMLSelectElement>("#locale");
@@ -57,6 +57,8 @@ for (const name of fields) {
   });
   field.addEventListener("blur", () => void show({ focused: null }));
 }
+const mask = $<HTMLInputElement>("#mask");
+mask.addEventListener("change", () => void show({ mask: mask.checked }));
 locale.addEventListener("change", () => void show({ locale: locale.value }));
 
 const chip = (text: string) => {
@@ -86,6 +88,8 @@ function fill(number: string) {
     name: typed.name || say.sampleName,
     expiry: typed.expiry || (/^6037/.test(number) ? "1408/06" : "12/29"),
     cvc: typed.cvc || "123",
+    // Not a real account: the check digits are wrong.
+    iban: typed.iban ?? (/^6037/.test(number) ? "IR00 0170 0000 0000 1234 5678 90" : ""),
   };
   for (const name of fields) input(name).value = values[name];
   void show(values);

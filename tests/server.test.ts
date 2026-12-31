@@ -14,6 +14,8 @@ test("React, Vue and renderCard draw one card on the server", async () => {
     number: "603799******1234",
     name: "سارا",
     locale: "fa",
+    iban: "IR062960000000100324200001",
+    mask: true,
     bank: await loadBankById("melli"),
   };
   // Each has its own way to write quotes, spaces, and comments between texts.

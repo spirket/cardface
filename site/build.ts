@@ -51,6 +51,17 @@ for (const lang of ["en", "fa"] as const) {
       draw({ number: "535522******1234", name: "Alex Morgan", expiry: "08/29" }),
       draw({ number: "************1234", network: "visa", bank: await loadBankById("chase") }),
     ),
+    "iban-and-mask": await drawn(
+      ...[false, true].map((mask) =>
+        draw({
+          number: "6037991899731234",
+          iban: "IR062960000000100324200001",
+          name: lang === "fa" ? "سارا محمدی" : "Sara Mohammadi",
+          locale: lang,
+          mask,
+        }),
+      ),
+    ),
     languages: await drawn(
       draw({ number: "6037991899731234", name: "سارا محمدی", expiry: "1408/06", locale: "fa" }),
       draw({
@@ -153,6 +164,8 @@ ${input("number", t.number, 'inputmode="numeric" maxlength="40" dir="ltr"')}
 ${input("name", t.name, 'maxlength="40" dir="auto"')}
 ${input("expiry", t.expiry, 'maxlength="9" dir="ltr"')}
 ${input("cvc", t.cvc, 'inputmode="numeric" maxlength="4" dir="ltr"')}
+${input("iban", t.iban, 'maxlength="50" dir="ltr"')}
+<label class="mask"><input id="mask" type="checkbox"> ${t.mask}</label>
 <label class="language">${t.language}<select id="locale"></select></label>
 </form>
 </div>
