@@ -105,6 +105,52 @@ const bank = useBank(number)
 </template>
 ```
 
+## Next.js
+
+فرم بالا بدون تغییر کار می‌کند، چون یک client component است. Server Component هم می‌تواند کارت را بکشد، مثلاً یک کارت ذخیره‌شده را. در این حالت، کارت از همان اول در HTML صفحه هست.
+
+```tsx
+// app/cards/page.tsx
+import { Card } from '@spirket/cardface/react'
+import { loadBank } from '@spirket/cardface/banks'
+import '@spirket/cardface/style.css'
+
+export default async function CardsPage() {
+  const number = '603799******1234'
+  return <Card number={number} bank={await loadBank(number)} locale="fa" />
+}
+```
+
+در Server Component، تابع‌هایی مانند `detect`، `cleanNumber` و `renderCard` را از `@spirket/cardface` وارد کنید، نه از `/react`. هوک `useBank` فقط در client component کار می‌کند.
+
+## Nuxt
+
+فایل استایل را به تنظیمات Nuxt اضافه کنید. فرم بالا بدون تغییر کار می‌کند و به `<ClientOnly>` یا پلاگین نیازی ندارد.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/cardface/style.css'],
+})
+```
+
+اگر شماره از قبل معلوم است، مثلاً برای یک کارت ذخیره‌شده، بانک را با `useAsyncData` بگیرید. در این حالت، کارت از همان اول در HTML صفحه هست.
+
+```vue
+<!-- app/pages/cards.vue -->
+<script setup lang="ts">
+import { Card } from '@spirket/cardface/vue'
+import { loadBank } from '@spirket/cardface/banks'
+
+const number = '603799******1234'
+const { data: bank } = await useAsyncData('card-bank', () => loadBank(number))
+</script>
+
+<template>
+  <Card :number="number" :bank="bank" locale="fa" />
+</template>
+```
+
 ## جاوااسکریپت خالص
 
 تابع `createCard` کارت را داخل یک المان می‌گذارد. متد `update` فقط گزینه‌هایی را که می‌دهید عوض می‌کند و بقیه را نگه می‌دارد.

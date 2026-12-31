@@ -4,7 +4,21 @@ import { view, type CardOptions, type Part } from "./view.js";
 import type { Bank } from "./bank.js";
 import { loadBank } from "./banks/index.js";
 import { cleanNumber } from "./digits.js";
-export * from "./index.js";
+// By name, because Next.js refuses "export *" in a client module.
+export {
+  arts,
+  cleanIban,
+  cleanNumber,
+  createCard,
+  defineBank,
+  detect,
+  inDigits,
+  locales,
+  networks,
+  renderCard,
+  toLatin,
+} from "./index.js";
+export type * from "./index.js";
 
 export type CardProps = CardOptions & Omit<HTMLAttributes<HTMLDivElement>, keyof CardOptions | "children">;
 
