@@ -2,6 +2,28 @@
 const escape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
+/** Colors for the code of the guide: comments, strings, elements and keywords. */
+const tokens =
+  /(\/\/.*|\/\*[^]*?\*\/|<!--[^]*?-->)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|(<\/?[A-Za-z][\w.]*)|\b(import|export|from|const|return|function|async|await|type|default|new|null|true|false|if)\b(?![:-])/g;
+export const highlight = (code: string) => {
+  let html = "";
+  let end = 0;
+  for (const match of code.matchAll(tokens)) {
+    const kind = ["c", "s", "t", "k"][match.slice(1).findIndex((part) => part !== undefined)];
+    html += `${escape(code.slice(end, match.index))}<i class="${kind}">${escape(match[0])}</i>`;
+    end = match.index + match[0].length;
+  }
+  return html + escape(code.slice(end));
+};
+
+/** A box of code with a copy button, and with tabs when there are several. */
+export const codeBox = (blocks: string[], names: string[], copy: string, label = "") =>
+  `<div class="code" dir="ltr">${
+    names.length
+      ? `<div class="tabs" role="group"${label && ` aria-label="${label}"`}>${names.map((name, i) => `<button type="button" aria-pressed="${i === 0}">${name}</button>`).join("")}</div>`
+      : ""
+  }${blocks.map((html, i) => `<pre tabindex="0"${i ? " hidden" : ""}>${html}</pre>`).join("")}<button type="button" class="copy">${copy}</button></div>`;
+
 function inline(text: string): string {
   const code: string[] = [];
   return escape(text)
@@ -30,7 +52,7 @@ const ids = [
   "sources",
 ];
 
-export function markdown(source: string) {
+export function markdown(source: string, copy: string, results: Record<string, string> = {}) {
   const blocks: { language: string; html: string }[] = [];
   const headings: { id: string; text: string }[] = [];
   const parts: string[] = [];
@@ -49,14 +71,24 @@ export function markdown(source: string) {
     if (line.startsWith("```")) {
       const code: string[] = [];
       while (!lines[++i]!.startsWith("```")) code.push(lines[i]!);
-      const html = escape(code.join("\n"));
+      const html = highlight(code.join("\n"));
       blocks.push({ language: line.slice(3), html });
-      parts.push(`<pre dir="ltr" tabindex="0">${html}</pre>`);
+      // One command for each package manager: a tab for each.
+      const managers = code.map((row) => /^(npm|pnpm|yarn|bun) /.exec(row)?.[1]);
+      parts.push(
+        code.length > 1 && managers.every(Boolean)
+          ? codeBox(code.map(escape), managers as string[], copy)
+          : codeBox([html], [], copy),
+      );
+      // What the first example of the section draws.
+      const section = headings.at(-1)?.id ?? "";
+      if (results[section]) parts.push(`<div class="result">${results[section]}</div>`);
+      delete results[section];
     } else if (line.startsWith("## ")) {
       const id = ids[headings.length];
       if (!id) throw new Error("Give this heading an address in site/markdown.ts: " + line);
       headings.push({ id, text: line.slice(3) });
-      parts.push(`<h2 id="${id}">${inline(line.slice(3))}</h2>`);
+      parts.push(`<h2 id="${id}"><a href="#${id}">${inline(line.slice(3))}</a></h2>`);
     } else if (line.startsWith("# ")) parts.push("<h1>Cardface</h1>");
     else if (line.startsWith("- "))
       parts.push(

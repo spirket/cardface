@@ -1,29 +1,16 @@
 import { createCard, detect, type CardOptions } from "../dist/index.js";
 import { loadBank, loadBankById } from "../dist/banks/index.js";
 import type { Row } from "./list.js";
-import { words } from "./words.js";
+import { $, enlarge, lang, place, say } from "./page.js";
 
-const lang = document.documentElement.lang === "fa" ? "fa" : "en";
-const say = words[lang];
-const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const search = $<HTMLInputElement>("#search");
 const country = $<HTMLSelectElement>("#country");
 const own = $<HTMLInputElement>("#own");
 const grid = $("#grid");
-const dialog = $<HTMLDialogElement>("#bank");
+const reset = $<HTMLButtonElement>("#reset");
 const numbers = new Intl.NumberFormat(lang);
 
-const places = {
-  [lang]: new Intl.DisplayNames([lang], { type: "region" }),
-  en: new Intl.DisplayNames(["en"], { type: "region" }),
-};
-const place = (code: string, language: string = lang) => {
-  try {
-    return places[language]!.of(code) ?? code;
-  } catch {
-    return code;
-  }
-};
+const english = new Intl.DisplayNames(["en"], { type: "region" });
 // "Itaú" is found by "itau", and Persian words with either kind of ye and kaf.
 const plain = (text: string) =>
   text
@@ -41,7 +28,7 @@ const texts = new Map<Row, string>();
 const countries = new Map<string, string>();
 for (const row of rows) {
   const [code] = row;
-  if (code && !countries.has(code)) countries.set(code, plain(`${place(code)} ${place(code, "en")}`));
+  if (code && !countries.has(code)) countries.set(code, plain(`${place(code)} ${place(code, english)}`));
   texts.set(row, `${plain(row[2].replaceAll("|", " "))} ${countries.get(code) ?? ""}`);
 }
 for (const [label, code] of [...countries.keys()]
@@ -105,26 +92,27 @@ new IntersectionObserver(
 ).observe($("#more"));
 
 async function open(row: Row) {
-  const large = document.createElement("div");
-  $("#large").replaceChildren(large);
-  createCard(large, await optionsOf(row));
-  $("#bank-name").textContent = label(row);
-  const about = $("#bank-about");
-  about.textContent = row[0] ? place(row[0]) : "";
+  const about: (string | Node)[] = row[0] ? [place(row[0])] : [];
   if (row[1]) {
     const digits = document.createElement("bdi");
     digits.textContent = detect(row[1]).formatted;
-    about.append(row[0] ? " · " : "", say.starts + " ", digits);
+    about.push(`${row[0] ? " · " : ""}${say.starts} `, digits);
   }
-  $("#bank pre").textContent = row[3] ? `await loadBankById('${row[3]}')` : `await loadBank('${row[1]}')`;
-  dialog.showModal();
+  const code = row[3] ? `await loadBankById('${row[3]}')` : `await loadBank('${row[1]}')`;
+  enlarge(await optionsOf(row), label(row), about, code);
 }
-$("#close").onclick = () => dialog.close();
-dialog.onclick = (event) => event.target === dialog && dialog.close();
 
 let turn = 0;
 async function find() {
   const mine = ++turn;
+  // The address keeps the search, but never more than the digits that name a bank.
+  const text = /\d{7}/.test(detect(search.value).number) ? "" : search.value.trim();
+  const query = new URLSearchParams();
+  if (text) query.set("q", text);
+  if (country.value) query.set("country", country.value);
+  if (own.checked) query.set("own", "1");
+  history.replaceState(null, "", query.size ? "?" + query : location.pathname);
+  reset.hidden = !search.value && !country.value && !own.checked;
   const digits = detect(search.value).number.replace(/\D.*/, "");
   const asked = /\p{L}/u.test(search.value) || !digits ? plain(search.value).split(" ") : [];
   let list = rows.filter((row) => (!country.value || row[0] === country.value) && (!own.checked || row[3]));
@@ -162,5 +150,12 @@ async function find() {
 const address = new URL(location.href);
 search.value = address.searchParams.get("q") ?? "";
 country.value = address.searchParams.get("country") ?? "";
+own.checked = address.searchParams.has("own");
+reset.onclick = () => {
+  search.value = country.value = "";
+  own.checked = false;
+  void find();
+  search.focus();
+};
 for (const field of [search, country, own]) field.addEventListener("input", () => void find());
 void find();
