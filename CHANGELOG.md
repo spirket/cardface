@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- A Next.js Server Component can draw `Card` with webpack too, which every version before 16 uses by default. The build failed there with `export *` in a client boundary.
+- The guide has a section for Next.js and one for Nuxt.
+
 ## 0.2.0
 
 - `iban` shows the account above the card number, for any country. In Iran it is the Sheba. `cleanIban` gives it without spaces and other separators.

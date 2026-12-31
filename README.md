@@ -107,6 +107,52 @@ const bank = useBank(number)
 </template>
 ```
 
+## Next.js
+
+The form above works as it is, because it is a client component. A Server Component can also draw a card, such as a saved one. The card is then in the HTML of the page.
+
+```tsx
+// app/cards/page.tsx
+import { Card } from '@spirket/cardface/react'
+import { loadBank } from '@spirket/cardface/banks'
+import '@spirket/cardface/style.css'
+
+export default async function CardsPage() {
+  const number = '603799******1234'
+  return <Card number={number} bank={await loadBank(number)} />
+}
+```
+
+In a Server Component, import functions such as `detect`, `cleanNumber` and `renderCard` from `@spirket/cardface`, and not from `/react`. `useBank` works only in a client component.
+
+## Nuxt
+
+Add the stylesheet to the Nuxt config. The form above works as it is, without `<ClientOnly>` or a plugin.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/cardface/style.css'],
+})
+```
+
+When the number is already known, such as for a saved card, load the bank with `useAsyncData`. The card is then in the HTML of the page.
+
+```vue
+<!-- app/pages/cards.vue -->
+<script setup lang="ts">
+import { Card } from '@spirket/cardface/vue'
+import { loadBank } from '@spirket/cardface/banks'
+
+const number = '603799******1234'
+const { data: bank } = await useAsyncData('card-bank', () => loadBank(number))
+</script>
+
+<template>
+  <Card :number="number" :bank="bank" />
+</template>
+```
+
 ## Plain JavaScript
 
 `createCard` puts a card in an element. `update` changes the options that you give it and keeps the rest.

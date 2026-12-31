@@ -37,6 +37,8 @@ const ids = [
   "installation",
   "react",
   "vue",
+  "nextjs",
+  "nuxt",
   "javascript",
   "banks",
   "saved-cards",
