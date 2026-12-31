@@ -1,0 +1,256 @@
+import type { Face } from "../art.js";
+import type { Bank } from "../bank.js";
+import * as logos from "./logos-iran.js";
+
+// Iranian cards have the code on the front, and most of them have no chip.
+const bank = (
+  id: string,
+  fa: string,
+  en: string,
+  logo: string | undefined,
+  face: Face,
+  more: Partial<Bank> = {},
+): Bank => ({
+  id,
+  names: { en, fa },
+  country: "IR",
+  network: "shetab",
+  code: "front",
+  chip: false,
+  face,
+  ...(logo ? { logo } : {}),
+  ...more,
+});
+const dark = "#1d2433";
+
+export const iran: Bank[] = [
+  bank("melli", "بانک ملی ایران", "Bank Melli Iran", logos.melli, {
+    colors: ["#1f2f66", "#2c4c86", "#2f6b52"],
+    art: "peaks",
+    accents: ["#dfeaf5", "#8fb2d3", "#5e86b0", "#3f6493", "#2f6b57"],
+    band: "#ffffff",
+  }),
+  bank("sepah", "بانک سپه", "Bank Sepah", logos.sepah, {
+    colors: ["#dfe6ee", "#b9c6d6"],
+    ink: dark,
+    art: "lines",
+    accents: ["#2a5caa", "#8aa0bd"],
+    band: "#ffffff",
+  }),
+  bank("mellat", "بانک ملت", "Bank Mellat", logos.mellat, {
+    colors: ["#c8142f", "#8e0a20"],
+    art: "sails",
+    accents: ["#ff6b7f", "#5e0514"],
+    band: "#ffffff",
+  }),
+  bank("tejarat", "بانک تجارت", "Tejarat Bank", logos.tejarat, {
+    colors: ["#cfe6ec", "#7fb6c8"],
+    ink: dark,
+    art: "skyline",
+    accents: ["#5f9db3", "#3d7f97", "#a5cfdb"],
+  }),
+  bank("saderat", "بانک صادرات ایران", "Bank Saderat Iran", logos.saderat, {
+    colors: ["#d3dff0", "#a9bfe0"],
+    ink: "#1d1b4b",
+    art: "stars",
+    accents: ["#5a6fb0"],
+  }),
+  bank("maskan", "بانک مسکن", "Bank Maskan", logos.maskan, {
+    colors: ["#fffaf5", "#ffeadb"],
+    ink: "#3b1d0b",
+    art: "stars",
+    accents: ["#f0692a"],
+  }),
+  bank("keshavarzi", "بانک کشاورزی", "Bank Keshavarzi", logos.keshavarzi, {
+    colors: ["#e0d680", "#c9bb4e"],
+    ink: "#23240c",
+    art: "leaves",
+    accents: ["#f3ecb0", "#8d9a2c"],
+  }),
+  bank("refah", "بانک رفاه کارگران", "Refah Bank", logos.refah, {
+    colors: ["#d4d7dc", "#a9aeb8"],
+    ink: "#17265c",
+    art: "lines",
+    accents: ["#ffffff", "#2b4aa0"],
+  }),
+  bank("bim", "بانک صنعت و معدن", "Bank of Industry and Mine", logos.bim, {
+    colors: ["#24306e", "#121a45"],
+    art: "hexagons",
+    accents: ["#c4a357", "#5667b8"],
+    bandInk: dark,
+  }),
+  bank("edbi", "بانک توسعه صادرات", "Export Development Bank", logos.edbi, {
+    colors: ["#f4f7f3", "#d3e2d0"],
+    ink: "#123d17",
+    art: "globe",
+    accents: ["#4f9a56", "#0a6e14"],
+  }),
+  bank("tosee-taavon", "بانک توسعه تعاون", "Tose'e Ta'avon Bank", logos.toseeTaavon, {
+    colors: ["#d5eeee", "#8accd0"],
+    ink: "#0b3b4a",
+    art: "stars",
+    accents: ["#ffffff"],
+    band: "#1c5f9c",
+    bandInk: "#ffffff",
+  }),
+  bank("postbank", "پست بانک ایران", "Post Bank Iran", logos.postbank, {
+    colors: ["#f3e3b8", "#b98a36"],
+    ink: "#33230a",
+    art: "skyline",
+    accents: ["#8c6420", "#fff3d1"],
+  }),
+  bank("parsian", "بانک پارسیان", "Parsian Bank", logos.parsian, {
+    colors: ["#c9a24a", "#8d6a22"],
+    ink: "#22170a",
+    art: "facets",
+    accents: ["#fff0c2", "#6d4e12"],
+    band: "#fffaf0",
+  }),
+  bank("pasargad", "بانک پاسارگاد", "Bank Pasargad", logos.pasargad, {
+    colors: ["#1b1b1b", "#050505"],
+    art: "stars",
+    accents: ["#c9a227"],
+  }),
+  bank("saman", "بانک سامان", "Saman Bank", logos.saman, {
+    colors: ["#eaf7ff", "#9fdcf7"],
+    ink: "#07344d",
+    art: "glow",
+    accents: ["#ffffff", "#2fa9e0", "#c8ecff"],
+  }),
+  bank("blu", "بلوبانک", "Blubank", logos.blu, {
+    colors: ["#4d97ea", "#3b82d8"],
+    art: "leaves",
+    accents: ["#7db6f5", "#2f6fc0"],
+  }),
+  bank("eghtesad-novin", "بانک اقتصاد نوین", "EN Bank", logos.eghtesadNovin, {
+    colors: ["#a13bb0", "#7a2590"],
+    art: "facets",
+    accents: ["#d98be3", "#5b1470"],
+    band: "#ffffff",
+  }),
+  bank("karafarin", "بانک کارآفرین", "Karafarin Bank", logos.karafarin, {
+    colors: ["#5a1a8f", "#2f0a55"],
+    art: "bands",
+    accents: ["#8f86b8", "#8a4cc2"],
+    band: "#ffffff",
+  }),
+  bank("sina", "بانک سینا", "Sina Bank", logos.sina, {
+    colors: ["#e6c342", "#c99f22"],
+    ink: "#2a2006",
+    art: "rays",
+    accents: ["#fff0a8"],
+    band: "#ffffff",
+  }),
+  bank("shahr", "بانک شهر", "Shahr Bank", logos.shahr, {
+    colors: ["#f1f1f2", "#c4c5c8"],
+    ink: "#2a1012",
+    art: "skyline",
+    accents: ["#e2333a", "#f28a5b", "#f3b8a0"],
+  }),
+  bank("dey", "بانک دی", "Day Bank", logos.dey, {
+    colors: ["#fafbfb", "#dfeaeb"],
+    ink: "#0b3d45",
+    art: "waves",
+    accents: ["#0f8a9a", "#c8323c"],
+  }),
+  bank("gardeshgari", "بانک گردشگری", "Tourism Bank", logos.gardeshgari, {
+    colors: ["#f2b27a", "#7d8fc4"],
+    ink: "#2b1410",
+    art: "skyline",
+    accents: ["#9b5a33", "#c98556"],
+    band: "#ffffff",
+  }),
+  bank("iran-zamin", "بانک ایران زمین", "Iran Zamin Bank", logos.iranZamin, {
+    colors: ["#eef1fb", "#8d9bd0"],
+    ink: "#1f1b52",
+    art: "globe",
+    accents: ["#4c5fb5", "#ffffff"],
+  }),
+  bank("khavarmianeh", "بانک خاورمیانه", "Middle East Bank", logos.khavarmianeh, {
+    colors: ["#d2b077", "#b8925a"],
+    ink: "#221806",
+    art: "lines",
+    accents: ["#fff3d6"],
+    band: "#fffdf8",
+  }),
+  bank("mehr-iran", "بانک قرض‌الحسنه مهر ایران", "Mehr Iran Bank", logos.mehrIran, {
+    colors: ["#a5cc3f", "#7fb02a"],
+    ink: "#16300a",
+    art: "leaves",
+    accents: ["#d3ee8a", "#5f9420"],
+    band: "#ffffff",
+  }),
+  bank("resalat", "بانک قرض‌الحسنه رسالت", "Resalat Bank", logos.resalat, {
+    colors: ["#f1fbff", "#bfe9f8"],
+    ink: "#063c52",
+    art: "waves",
+    accents: ["#19b5e6", "#7fd6f2"],
+  }),
+  bank("markazi", "بانک مرکزی", "Central Bank of Iran", logos.markazi, {
+    colors: ["#d9d4c8", "#a89f8c"],
+    ink: "#0d1b3f",
+    art: "guilloche",
+    accents: ["#ffffff"],
+  }),
+  bank("melal", "مؤسسه اعتباری ملل", "Melal Credit Institution", logos.melal, {
+    colors: ["#eef0fb", "#c4caee"],
+    ink: "#232a6b",
+    art: "globe",
+    accents: ["#f28a3c", "#4b55b5"],
+  }),
+  bank("noor", "مؤسسه اعتباری نور", "Noor Credit Institution", logos.noor, {
+    colors: ["#e9f6f7", "#a9dadd"],
+    ink: "#0a3260",
+    art: "rays",
+    accents: ["#ffffff"],
+  }),
+  bank("tosee", "مؤسسه اعتباری توسعه", "Tose'e Credit Institution", logos.tosee, {
+    colors: ["#f8eeee", "#e0bcbd"],
+    ink: "#5c1216",
+    art: "facets",
+    accents: ["#a3262b", "#ffffff"],
+  }),
+  // These merged into other banks, and their cards are still in people's wallets.
+  bank("ayandeh", "بانک آینده", "Ayandeh Bank", logos.ayandeh, {
+    colors: ["#c02a68", "#8f1a4b"],
+    art: "rosette",
+    accents: ["#f3b4cd"],
+    band: "#fff6f9",
+  }),
+  bank("ansar", "بانک انصار", "Ansar Bank", logos.ansar, {
+    colors: ["#fbf3df", "#e8cf90"],
+    ink: "#5e1216",
+    art: "stars",
+    accents: ["#c8902a"],
+  }),
+  bank("ghavamin", "بانک قوامین", "Ghavamin Bank", logos.ghavamin, {
+    colors: ["#e9f5ea", "#a9d6b0"],
+    ink: "#0b3d1b",
+    art: "sails",
+    accents: ["#0e8a42", "#f4e04d"],
+  }),
+  bank("hekmat", "بانک حکمت ایرانیان", "Hekmat Iranian Bank", logos.hekmat, {
+    colors: ["#20264f", "#0b0d22"],
+    art: "glow",
+    accents: ["#6d7fd8", "#c79a3a", "#4553a8"],
+    band: "#ffffff",
+  }),
+  bank("mehr-eghtesad", "بانک مهر اقتصاد", "Mehr Eghtesad Bank", logos.mehrEghtesad, {
+    colors: ["#f5f5f2", "#dcdcd4"],
+    ink: "#17361f",
+    art: "stars",
+    accents: ["#4c9a63"],
+  }),
+  bank("kosar", "مؤسسه اعتباری کوثر", "Kosar Credit Institution", logos.kosar, {
+    colors: ["#f8eaf4", "#dba7cd"],
+    ink: "#4d0f3d",
+    art: "rosette",
+    accents: ["#a2317f"],
+  }),
+  bank("sarmayeh", "بانک سرمایه", "Sarmayeh Bank", logos.sarmayeh, {
+    colors: ["#d5d6d9", "#a3a5ab"],
+    ink: "#1d2150",
+    art: "bands",
+    accents: ["#8a8c93", "#c2c4c9"],
+  }),
+];

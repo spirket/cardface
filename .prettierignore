@@ -1,0 +1,5 @@
+src/banks/world/
+src/logos.ts
+src/banks/logos*.ts
+*.md
+site/*.html
