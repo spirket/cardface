@@ -4,7 +4,7 @@
 
 - Numbers with dashes, underscores, dots, slashes, invisible characters or words around them are read, such as `4111-1111_1111 1111` and `Amex 3782 822463 10005`. `cleanNumber` gives the plain digits.
 - Dots, underscores and dashes in place of hidden digits are read, such as `5355 22.. .... 1234`.
-- 54 cards have new colors and drawings, after the current cards of their banks.
+- 95 cards have new colors and drawings, after the current cards of their banks.
 - New drawings: `stripes`, `curves`, `ribbons`, `patches`, `bars` and `forward`.
 - The website has a page of all the banks, with a search.
 
