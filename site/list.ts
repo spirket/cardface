@@ -43,7 +43,8 @@ export async function listBanks(): Promise<Row[]> {
       if (!row) {
         const digits = start + String(low).padStart(4, "0");
         const id = name.startsWith("~") ? name.slice(1) : "";
-        row = id ? [key.slice(0, 2), digits, namesOf(id), id] : [key.slice(0, 2), digits, name];
+        const country = key.slice(0, 2).trim();
+        row = id ? [country, digits, namesOf(id), id] : [country, digits, name];
         rows.set(key, row);
       }
       // A Visa or Mastercard number is a better picture of the bank than an American Express one.

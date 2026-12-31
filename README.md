@@ -13,7 +13,7 @@ Cardface draws the bank card behind a card number. It finds the network and the 
 Use it next to a payment form, so that people see that they typed the right card, or in a list of saved cards.
 
 - 25 networks, such as Visa, Mastercard, UnionPay, RuPay, Mir, Troy, mada and Shetab.
-- 17,363 banks in 217 countries. 169 of them, such as Chase, Monzo, Nubank, ICBC, SBI and Bank Melli, have a card in their own colors. The others get their name and a steady look.
+- 17,362 banks in 217 countries. 169 of them, such as Chase, Monzo, Nubank, ICBC, SBI and Bank Melli, have a card in their own colors. The others get their name and a steady look.
 - Numbers in any script, such as `4111`, `۴۱۱۱`, `٤١١١` and `४१११`, both typed and shown.
 - The number never leaves the page. The list of banks is in the package, and only the part that a card needs is loaded.
 

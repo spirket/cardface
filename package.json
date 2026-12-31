@@ -1,7 +1,7 @@
 {
   "name": "@spirket/cardface",
-  "version": "0.2.1",
-  "description": "Credit card and bank card component for React, Vue and JavaScript: live card preview for payment forms and saved cards, with 25 card networks, 17,363 banks in 217 countries, 37 languages and RTL.",
+  "version": "0.2.2",
+  "description": "Credit card and bank card component for React, Vue and JavaScript: live card preview for payment forms and saved cards, with 25 card networks, 17,362 banks in 217 countries, 37 languages and RTL.",
   "type": "module",
   "author": "Morteza Negahi",
   "license": "MIT",

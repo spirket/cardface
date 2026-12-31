@@ -5,7 +5,7 @@ export interface Bank {
   id: string;
   /** The name by language. `en` stands in for the languages that aren't here. */
   names: { en: string; [language: string]: string };
-  /** The country where the card was given out: "GB", "IR". */
+  /** The country where the card was given out: "GB", "IR". A few banks have none in the data. */
   country?: string;
   face: Face;
   /** An SVG. `currentColor` in it becomes the color of the text. */

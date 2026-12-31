@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- Two banks had lost the first two letters of their name, because the data has no country for their cards: Banco Espirito Santo and Banka Ekonomike. Banka Ekonomike has its country now, Kosovo, from its other cards. Banco Espirito Santo has no `country`.
+- The two rows of Banka Ekonomike are one, so there are 17,362 banks.
+
 ## 0.2.1
 
 - A Next.js Server Component can draw `Card` with webpack too, which every version before 16 uses by default. The build failed there with `export *` in a client boundary.

@@ -44,10 +44,9 @@ const escape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 // The banks as text, for readers and search engines that don't run the search: every country with
 // its number of banks, the banks that have a look of their own, and a few others where those are few.
-// Two banks of the data have no country, and the site counts 217 without them.
+// A bank without a country in the data is only in the search.
 const countries = new Map<string, typeof banks>();
-for (const bank of banks)
-  if (/^[A-Z]{2}$/.test(bank[0])) countries.set(bank[0], [...(countries.get(bank[0]) ?? []), bank]);
+for (const bank of banks) if (bank[0]) countries.set(bank[0], [...(countries.get(bank[0]) ?? []), bank]);
 const directory = (lang: "en" | "fa", more: string) => {
   const place = new Intl.DisplayNames([lang], { type: "region" });
   const number = new Intl.NumberFormat(lang);

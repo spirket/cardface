@@ -98,6 +98,17 @@ def main(source):
             if len(label) > 1:
                 table[prefix] = (label, country)
 
+    # Some rows have no country. The other rows of the same bank tell it, when they all agree.
+    # Without one it is two spaces, because src/banks/index.ts reads two characters before the name.
+    homes = collections.defaultdict(set)
+    for name, country in table.values():
+        if country:
+            homes[name].add(country)
+    for prefix, (name, country) in table.items():
+        if not country:
+            only = homes[name]
+            table[prefix] = (name, next(iter(only)) if len(only) == 1 else "  ")
+
     files = collections.defaultdict(list)
     for prefix in sorted(table):
         number, bank = int(prefix), table[prefix]
@@ -134,7 +145,7 @@ def main(source):
         + "};\n"
     )
     banks = set(table.values())
-    print(len(table), "prefixes,", len(banks), "banks,", len({c for _, c in banks}), "countries")
+    print(len(table), "prefixes,", len(banks), "banks,", len({c for _, c in banks if c.strip()}), "countries")
     used = {name[1:] for name, _ in banks if name[0] == "~"}
     print("known banks without a card:", [bank for bank, *_ in KNOWN if bank not in used])
 
