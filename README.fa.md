@@ -216,7 +216,7 @@ createCard('#card', { number: '4111111111111111', bank: acme, locale: 'fa' })
 |---|---|
 | `colors` | یک رنگ، یا رنگ‌های یک گرادیان از بالا چپ تا پایین راست. |
 | `ink` | رنگ متن. پیش‌فرض سفید است. |
-| `art` | طرح زمینه: `arcs`، `bands`، `chevrons`، `discs`، `dots`، `facets`، `globe`، `glow`، `guilloche`، `hexagons`، `leaves`، `lines`، `peaks`، `rays`، `rosette`، `sails`، `skyline`، `stars` یا `waves`. |
+| `art` | طرح زمینه: `arcs`، `bands`، `chevrons`، `discs`، `dots`، `facets`، `globe`، `glow`، `guilloche`، `hexagons`، `leaves`، `lines`، `peaks`، `rays`، `rosette`، `sails`، `skyline`، `stars`، `waves`، `stripes`، `curves`، `ribbons`، `patches`، `bars` یا `forward`. |
 | `accents` | رنگ‌های طرح زمینه. |
 | `band`، `bandInk` | نوار پشت نام بانک و رنگ متن روی آن. |
 

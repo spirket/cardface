@@ -218,7 +218,7 @@ createCard('#card', { number: '4111111111111111', bank: acme })
 |---|---|
 | `colors` | One color, or a gradient from the top left to the bottom right. |
 | `ink` | The color of the text. White by default. |
-| `art` | The drawing: `arcs`, `bands`, `chevrons`, `discs`, `dots`, `facets`, `globe`, `glow`, `guilloche`, `hexagons`, `leaves`, `lines`, `peaks`, `rays`, `rosette`, `sails`, `skyline`, `stars` or `waves`. |
+| `art` | The drawing: `arcs`, `bands`, `chevrons`, `discs`, `dots`, `facets`, `globe`, `glow`, `guilloche`, `hexagons`, `leaves`, `lines`, `peaks`, `rays`, `rosette`, `sails`, `skyline`, `stars`, `waves`, `stripes`, `curves`, `ribbons`, `patches`, `bars` or `forward`. |
 | `accents` | The colors of the drawing. |
 | `band`, `bandInk` | A strip behind the name of the bank, and the color of the text on it. |
 
