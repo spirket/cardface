@@ -20,6 +20,7 @@ const ids = [
   "saved-cards",
   "languages",
   "your-own-card",
+  "number-formats",
   "checking-a-number",
   "options",
   "styling",

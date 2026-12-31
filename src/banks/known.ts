@@ -8,11 +8,12 @@ const bank = (
   id: string,
   en: string,
   colors: string,
-  art: Art,
+  art: Art | undefined,
   accents: string,
   { ink, names, ...more }: More = {},
 ): Bank => {
-  const face: Face = { colors: colors.split(" "), art, accents: accents.split(" ") };
+  const face: Face = { colors: colors.split(" "), accents: accents.split(" ") };
+  if (art) face.art = art;
   if (ink) face.ink = ink;
   return { id, names: { ...names, en }, face, ...more };
 };
@@ -23,121 +24,122 @@ const native = (language: string, name: string, more: More = {}): More => ({
 
 export const known: Bank[] = [
   // Everywhere
-  bank("revolut", "Revolut", "#191c1f #2b2f36", "glow", "#0666eb #7a5cff #00a3ff", { logo: logos.revolut }),
-  bank("n26", "N26", "#48ac98 #2d7a6c", "facets", "#ffffff #1d5a4f", { logo: logos.n26, showName: false }),
-  bank("wise", "Wise", "#9fe870 #8fdc5e", "leaves", "#c5f5a6 #6fc142", { ink: "#163300", logo: logos.wise }),
-  bank("bunq", "bunq", "#0c0c0c #1b1b1b", "bands", "#2f9b47 #f28b1d #e5353c #3394d7", {
-    logo: logos.bunq,
-    showName: false,
+  bank("revolut", "Revolut", "#0d3fc4 #5b2fa8 #e0468f", "glow", "#1657e8 #ff5fa2 #7a3fd0", {
+    logo: logos.revolut,
   }),
-  bank("klarna", "Klarna", "#ffa8cd #ff8fbe", "leaves", "#ffffff #ff6faa", {
-    ink: "#0b051d",
+  bank("n26", "N26", "#2b2d2f #151617", undefined, "#ffffff", { logo: logos.n26, showName: false }),
+  bank("wise", "Wise", "#9fe870 #8fdc5e", undefined, "#ffffff", { ink: "#163300", logo: logos.wise }),
+  bank(
+    "bunq",
+    "bunq",
+    "#2f9b47 #2f9b47",
+    "stripes",
+    "#3f9c4b #7cc04b #c5d43c #f7d13d #f59a2b #ea5a2c #d9343a #8e2f63 #2f62b5 #3394d7",
+    {
+      logo: logos.bunq,
+      showName: false,
+    },
+  ),
+  bank("klarna", "Klarna", "#1a1220 #0b051d", "glow", "#3a2a4a #ffa8cd #241733", {
     logo: logos.klarna,
   }),
   bank("hsbc", "HSBC", "#2b2d30 #111214", "facets", "#db0011 #ffffff #5b5e63", { logo: logos.hsbc }),
   bank("citi", "Citi", "#0b4f9e #052a5c", "arcs", "#4aa3e8 #d9261c"),
-  bank("santander", "Santander", "#ec0000 #b00000", "waves", "#ff5b5b #8a0000"),
-  bank("bbva", "BBVA", "#072146 #0b3f7d", "waves", "#1464a5 #2dcccd"),
+  bank("santander", "Santander", "#ec0000 #d40000", undefined, "#ffffff"),
+  bank("bbva", "BBVA", "#4fc3cf #1f8fa3", "chevrons", "#d5f5f5"),
   bank("ing", "ING", "#ff6200 #e04e00", "leaves", "#ffa166 #c44200"),
-  bank("deutschebank", "Deutsche Bank", "#0018a8 #000c5e", "facets", "#3a5bff #ffffff", {
+  bank("deutschebank", "Deutsche Bank", "#5b9bd0 #12407c", "facets", "#ffffff #0a2a5e", {
     logo: logos.deutschebank,
   }),
-  bank("bnpparibas", "BNP Paribas", "#00915a #00643e", "stars", "#a7e3c8"),
-  bank("unicredit", "UniCredit", "#e2001a #a10012", "arcs", "#ff6b7b #7a000e"),
-  bank("raiffeisen", "Raiffeisen Bank", "#fee600 #f3cf00", "facets", "#ffffff #d9b600", { ink: "#1a1a1a" }),
+  bank("bnpparibas", "BNP Paribas", "#2f8f5b #1c6e43", undefined, "#ffffff"),
+  bank("unicredit", "UniCredit", "#ffffff #f1f1f1", "forward", "#e2001a", { ink: "#1a1a1a" }),
+  bank("raiffeisen", "Raiffeisen Bank", "#a89f94 #857b70", "chevrons", "#fee600 #8f857a"),
   bank("standardchartered", "Standard Chartered", "#0473ea #02357a", "waves", "#38d200 #0f9bff"),
   // North America
-  bank("chase", "Chase", "#117aca #0a3a6b", "hexagons", "#ffffff #5db4f0", { logo: logos.chase }),
-  bank("bankofamerica", "Bank of America", "#012169 #000f36", "bands", "#e31837 #2a4db0", {
+  bank("chase", "Chase", "#1a6fc0 #0b3f86", "lines", "#5db4f0", { logo: logos.chase }),
+  bank("bankofamerica", "Bank of America", "#c8202f #9c1524", "sails", "#e0485a #7f0f1c", {
     logo: logos.bankofamerica,
   }),
-  bank("wellsfargo", "Wells Fargo", "#b31e30 #7a0f1d", "sails", "#ffcd41 #d8485a", {
+  bank("wellsfargo", "Wells Fargo", "#c8202f #a3121f", "waves", "#ffcd41 #f08a24", {
     logo: logos.wellsfargo,
   }),
-  bank("capitalone", "Capital One", "#004977 #00273f", "arcs", "#d03027 #2f86b8"),
+  bank("capitalone", "Capital One", "#123b63 #0a2440", undefined, "#ffffff"),
   bank("usbank", "U.S. Bank", "#0c2074 #071347", "facets", "#d52b1e #ffffff"),
-  bank("pnc", "PNC Bank", "#414e58 #232b31", "bands", "#f58025 #5f6e79"),
-  bank("rbc", "RBC", "#005daa #002f5c", "globe", "#fedf01 #ffffff", native("fr", "RBC Banque Royale")),
+  bank("pnc", "PNC Bank", "#f5882b #e36c12", "discs", "#ffc48a #ffffff"),
+  bank("rbc", "RBC", "#0a5cb8 #04397d", "arcs", "#4f95de #0a4a9a", native("fr", "RBC Banque Royale")),
   bank("td", "TD", "#1a8a2e #04551a", "facets", "#7ddc72 #ffffff"),
   bank("scotiabank", "Scotiabank", "#ec111a #a5070f", "globe", "#ff8a8f #ffffff"),
-  bank("bmo", "BMO", "#0079c1 #004a7a", "waves", "#4bb8f0 #ed1c24"),
-  bank("cibc", "CIBC", "#c41f3e #7c0f24", "facets", "#ffffff #ef6a80"),
+  bank("bmo", "BMO", "#0a86cf #0062a8", "leaves", "#4fb0e8 #005a9c"),
+  bank("cibc", "CIBC", "#a3183f #6d0f2c", "hexagons", "#c93a5f #ffffff"),
   // Latin America
   bank("nubank", "Nubank", "#820ad1 #5a0594", "leaves", "#b14ff0 #46037a", {
     logo: logos.nubank,
     showName: false,
   }),
-  bank("mercadopago", "Mercado Pago", "#00bcff #0086d6", "waves", "#ffffff #ffe600", {
+  bank("mercadopago", "Mercado Pago", "#26282c #121316", "bands", "#33363b #1c1e21", {
     logo: logos.mercadopago,
   }),
-  bank("picpay", "PicPay", "#21c25e #119447", "dots", "#ffffff", { logo: logos.picpay }),
-  bank("itau", "Itaú", "#ec7000 #c95a00", "facets", "#003399 #ffb066"),
+  bank("picpay", "PicPay", "#1c1d1c #0b0c0b", "glow", "#1f3a29 #21c25e #101210", { logo: logos.picpay }),
+  bank("itau", "Itaú", "#1b2f7a #0c1740", undefined, "#ffffff"),
   bank("bradesco", "Bradesco", "#cc092f #8f0520", "sails", "#ff6a86 #6a0317"),
-  bank("bancodobrasil", "Banco do Brasil", "#fcee21 #f2d600", "bands", "#ffffff #e5c400", { ink: "#003da5" }),
+  bank("bancodobrasil", "Banco do Brasil", "#fcf000 #f7e500", undefined, "#ffffff", { ink: "#0038a8" }),
   bank("caixa", "Caixa", "#005ca9 #003c73", "bands", "#f39200 #1f7fd1"),
-  bank("bancolombia", "Bancolombia", "#fdda24 #f4c400", "sails", "#ffffff #2c2a29", { ink: "#2c2a29" }),
+  bank("bancolombia", "Bancolombia", "#fdda24 #fbd000", "ribbons", "#ff8ac2 #2bb673 #9b6fe0", {
+    ink: "#2c2a29",
+  }),
   // United Kingdom and Ireland
   bank("monzo", "Monzo", "#ff4f40 #ff3a4c", "glow", "#ff8a5c #ff2e63 #ffb199", { logo: logos.monzo }),
-  bank("starling", "Starling Bank", "#00c9b1 #009f94", "sails", "#7433ff #ffffff", {
+  bank("starling", "Starling Bank", "#6fdfd2 #8a93f0", "glow", "#46d9c8 #a08bff #7bcfe6", {
+    ink: "#1b1530",
     logo: logos.starlingbank,
   }),
-  bank("barclays", "Barclays", "#00aeef #0072b5", "waves", "#ffffff #00395d", { logo: logos.barclays }),
-  bank("lloyds", "Lloyds Bank", "#006a4d #003d2c", "leaves", "#11b67a #024731"),
-  bank("natwest", "NatWest", "#42145f #2a0a3f", "hexagons", "#a35ed0 #ffffff"),
-  bank("nationwide", "Nationwide", "#011546 #0a2b7a", "facets", "#e60e25 #ffffff"),
+  bank("barclays", "Barclays", "#4fbdf2 #28a3e0", undefined, "#ffffff", {
+    ink: "#0b1f4b",
+    logo: logos.barclays,
+  }),
+  bank("lloyds", "Lloyds Bank", "#14503a #072b1e", "leaves", "#0a1f17 #1f6b4c"),
+  bank("natwest", "NatWest", "#5a287d #42145f", "patches", "#f7c9dd #f5b335 #7a3fa8"),
+  bank("nationwide", "Nationwide", "#0b1f5c #011546", undefined, "#ffffff"),
   // Europe
-  bank("commerzbank", "Commerzbank", "#ffd700 #f3b900", "facets", "#ffffff #d79a00", {
-    ink: "#002e3c",
+  bank("commerzbank", "Commerzbank", "#a3a5a6 #6f7173", "hexagons", "#c9cbcc #55585a #8a8d8f", {
+    ink: "#ffffff",
+
     logo: logos.commerzbank,
   }),
-  bank("sparkasse", "Sparkasse", "#ff0000 #c80000", "dots", "#ffffff"),
-  bank("caixabank", "CaixaBank", "#007eae #00506f", "rays", "#5fc4e8 #ffffff", { logo: logos.caixabank }),
-  bank("societegenerale", "Société Générale", "#1c1c1c #000000", "bands", "#e60028 #ffffff"),
-  bank("creditagricole", "Crédit Agricole", "#00828a #004e55", "leaves", "#8dc63f #00a5ae"),
-  bank("creditmutuel", "Crédit Mutuel", "#0a4aa3 #06285a", "waves", "#e2001a #4d8fe8"),
-  bank("banquepostale", "La Banque Postale", "#003da5 #00215c", "sails", "#ffcd00 #3d7bea"),
-  bank("intesasanpaolo", "Intesa Sanpaolo", "#1b6e3c #0d4323", "facets", "#f58220 #ffffff"),
-  bank("rabobank", "Rabobank", "#000a8f #000555", "sails", "#ff6600 #4351ff"),
-  bank("abnamro", "ABN AMRO", "#00716b #004642", "waves", "#ffd200 #0fa59c"),
-  bank("kbc", "KBC", "#00aeef #003768", "glow", "#6bd6ff #00558f #00aeef"),
-  bank("ubs", "UBS", "#f4f3f1 #dcd9d4", "lines", "#e60000", { ink: "#1c1c1c" }),
-  bank("nordea", "Nordea", "#0000a0 #00005e", "waves", "#4f7dff #83b3ff"),
-  bank("seb", "SEB", "#1a1a1a #000000", "sails", "#60cd18 #2f6d0a"),
-  bank("swedbank", "Swedbank", "#ff6a13 #d44e00", "leaves", "#ffc08a #a83a00"),
-  bank("danskebank", "Danske Bank", "#003755 #001d2e", "arcs", "#4bb1e6 #0f6b9c"),
-  bank("erste", "Erste Bank", "#2870ed #0c3f9e", "arcs", "#ffffff #7fb0ff"),
+  bank("sparkasse", "Sparkasse", "#ee1c25 #d0000f", "dots", "#ffffff"),
+  bank("caixabank", "CaixaBank", "#2a2a2a #0b0b0b", "arcs", "#4a4a4a #1c1c1c", { logo: logos.caixabank }),
+  bank("societegenerale", "Société Générale", "#7a2445 #48142a", "lines", "#a64a6c"),
+  bank("creditagricole", "Crédit Agricole", "#5bb5a5 #2f8a7d", "leaves", "#a5dccf #1f6f66"),
+  bank("creditmutuel", "Crédit Mutuel", "#1c3f8f #0c1f52", "lines", "#5f86d6"),
+  bank("banquepostale", "La Banque Postale", "#2c8fd0 #0a4a94", "waves", "#7cc4ee #0a3a7a"),
+  bank("intesasanpaolo", "Intesa Sanpaolo", "#1159a8 #083a78", "lines", "#5c9fe0"),
+  bank("rabobank", "Rabobank", "#ffffff #f3f3f5", "curves", "#1a4fd0 #ff6600", { ink: "#000a8f" }),
+  bank("abnamro", "ABN AMRO", "#3aa896 #1d7f72", "facets", "#9fdccf #0c5a51"),
+  bank("kbc", "KBC", "#4fb3f2 #2f9be0", "waves", "#8fd0fa"),
+  bank("ubs", "UBS", "#d9dadb #b4b6b8", "guilloche", "#ffffff", { ink: "#1c1c1c" }),
+  bank("nordea", "Nordea", "#1a1ae6 #0000a0", "bars", "#5f7dff #8fa8ff"),
+  bank("seb", "SEB", "#6cb33f #3f8a24", "lines", "#b5e08a"),
+  bank("swedbank", "Swedbank", "#fdb53a #f5a01a", "leaves", "#e08312", { ink: "#3a1d00" }),
+  bank("danskebank", "Danske Bank", "#123a5c #071d30", "lines", "#3f7fa8"),
+  bank("erste", "Erste Bank", "#3f86f5 #1b55c9", undefined, "#ffffff"),
   bank("pko", "PKO Bank Polski", "#0a2a5e #051534", "bands", "#db912c #e4202c"),
-  bank(
-    "privatbank",
-    "PrivatBank",
-    "#4f8a10 #2e5a05",
-    "facets",
-    "#b4e06a #ffffff",
-    native("uk", "ПриватБанк"),
-  ),
+  bank("privatbank", "PrivatBank", "#4f93cc #3a74ab", "lines", "#8fc0e8", native("uk", "ПриватБанк")),
   // Russia and Central Asia
   bank(
     "sberbank",
     "Sberbank",
-    "#21a038 #0c6b2b",
+    "#16211c #070b09",
     "glow",
-    "#a0e720 #00b3a6 #21a038",
+    "#0f5a2c #21a038 #0c1a13",
     native("ru", "Сбербанк"),
   ),
-  bank(
-    "tbank",
-    "T-Bank",
-    "#ffdd2d #f6c700",
-    "sails",
-    "#ffffff #333333",
-    native("ru", "Т-Банк", { ink: "#222222" }),
-  ),
-  bank("alfabank", "Alfa-Bank", "#ef3124 #b01b10", "facets", "#ffffff #7a0d05", native("ru", "Альфа-Банк")),
-  bank("vtb", "VTB", "#0a2973 #04133a", "bands", "#009fdf #2a5fd6", native("ru", "ВТБ")),
-  bank("kaspi", "Kaspi Bank", "#f14635 #c22a1b", "leaves", "#ff9184 #8f170b"),
-  bank("halyk", "Halyk Bank", "#00805f #00503b", "stars", "#fbbf24"),
+  bank("tbank", "T-Bank", "#3a3b3d #1b1c1e", "forward", "#2a2b2d", native("ru", "Т-Банк")),
+  bank("alfabank", "Alfa-Bank", "#ef3124 #e0241a", undefined, "#ffffff", native("ru", "Альфа-Банк")),
+  bank("vtb", "VTB", "#2a62e0 #1a47b8", undefined, "#ffffff", native("ru", "ВТБ")),
+  bank("kaspi", "Kaspi Bank", "#d8bd84 #b8975a", "discs", "#c4a264 #e6d2a4", { ink: "#3d2c0c" }),
+  bank("halyk", "Halyk Bank", "#2f7f5a #1a5a3e", "stars", "#7fc9a3"),
   // Türkiye
-  bank("garanti", "Garanti BBVA", "#00854a #00532e", "leaves", "#7ed957 #003d21"),
+  bank("garanti", "Garanti BBVA", "#7cc36a #2f9148", "waves", "#d9f0cf #1f7a3a"),
   bank("akbank", "Akbank", "#dc0005 #9c0004", "facets", "#ffffff #6b0003"),
   bank("isbank", "İş Bankası", "#1c2d7c #0e1847", "waves", "#4f6fe8 #ffffff"),
   bank("yapikredi", "Yapı Kredi", "#004990 #002a56", "sails", "#4aa8ff #9b2fae"),

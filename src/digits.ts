@@ -40,10 +40,29 @@ export function inDigits(text: string, digits: Digits): string {
   return zero === zeros.latn ? text : text.replace(/[0-9]/g, (d) => String.fromCharCode(zero + +d));
 }
 
-/** Only the digits and the hidden places of a card number: "4111 11** ****" is "411111******". */
+/**
+ * Only the digits and the hidden places of a card number: "4111-11**_**** 1234" is "411111******1234".
+ * Spaces, dashes, underscores, dots, slashes and invisible characters between the digits don't matter.
+ */
 export function cleanNumber(value: string | number | null | undefined): string {
-  return toLatin(String(value ?? ""))
-    .replace(/[*•●∗×xX#]/g, "*")
-    .replace(/[^0-9*]/g, "")
-    .slice(0, 19);
+  // An "x" hides a digit, but not in a word such as "Amex".
+  const text = toLatin(String(value ?? ""))
+    .replace(/\u0640/g, "")
+    .replace(/(?<!\p{L})[xX×]+(?!\p{L})/gu, (run) => "*".repeat(run.length));
+  // In "Visa 4111 1111 1111 1111 exp 12/29", the number is the part with the most digits.
+  const parts = text.split(/[\p{L}]+/u).map((part) => {
+    // Runs such as "5355 22.. .... 1234" hide digits only when they fill the number up to its last four.
+    const digits = part.replace(/\D/g, "").length;
+    const runs =
+      part
+        .replace(/[*•●∗#]/g, "")
+        .match(/[._-]{2,}/g)
+        ?.join("").length ?? 0;
+    const hidden = digits < 12 && digits + runs > 12 && digits + runs < 20 && /(?<!\d)\d{4}\D*$/.test(part);
+    return part
+      .replace(/[._-]{2,}/g, (run) => (hidden ? "*".repeat(run.length) : ""))
+      .replace(/[•●∗#]/g, "*")
+      .replace(/[^0-9*]/g, "");
+  });
+  return parts.reduce((best, part) => (part.length > best.length ? part : best), "").slice(0, 19);
 }

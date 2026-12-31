@@ -45,6 +45,53 @@ test("waits until the first digits are enough", () => {
   assert.equal(detect("67596498").network?.id, "maestro");
 });
 
+test("reads a number however it is written", () => {
+  const number = "4111111111111111";
+  for (const text of [
+    "4111-1111-1111-1111",
+    "4111_1111_1111_1111",
+    "4111 1111 1111 1111",
+    "4111.1111.1111.1111",
+    "4111/1111/1111/1111",
+    "4111,1111,1111,1111",
+    "4111·1111·1111·1111",
+    "4111–1111—1111−1111",
+    "4111ـ1111ـ1111ـ1111",
+    "4111--1111--1111--1111",
+    "4111__1111__1111__1111",
+    " 41 11-1111_1111  1111\n",
+    "4111\u00a01111\u202f1111\u20091111",
+    "\u202a4111\u200c1111\u200f1111\u200e1111\u202c",
+    "４１１１－１１１１－１１１１－１１１１",
+    "۴۱۱۱-۱۱۱۱_۱۱۱۱ ۱۱۱۱",
+    "Visa: 4111 1111 1111 1111 exp 12/29",
+    "شماره کارت: ۴۱۱۱-۱۱۱۱-۱۱۱۱-۱۱۱۱",
+  ]) {
+    const card = detect(text);
+    assert.equal(card.number, number, text);
+    assert.equal(card.formatted, "4111 1111 1111 1111", text);
+    assert.equal(card.valid, true, text);
+  }
+  assert.equal(detect("Amex 3782-822463-10005").formatted, "3782 822463 10005");
+});
+
+test("tells hidden digits from separators", () => {
+  for (const text of [
+    "5355-22**-****-1234",
+    "5355_22••_••••_1234",
+    "5355 22XX XXXX 1234",
+    "5355 22xx-xxxx 1234",
+    "5355-22##-####-1234",
+    "5355 22.. .... 1234",
+    "5355 22__ ____ 1234",
+    "5355-22-- ---- 1234",
+  ])
+    assert.equal(detect(text).formatted, "5355 22** **** 1234", text);
+  // Still being typed.
+  assert.equal(detect("4111--1111--1").number, "411111111");
+  assert.equal(detect("4111 1___ ____ ____").number, "41111");
+});
+
 test("reads hidden digits", () => {
   const found = detect("411111XX XXXX 1111");
   assert.equal(found.number, "411111******1111");

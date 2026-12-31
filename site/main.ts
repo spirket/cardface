@@ -74,6 +74,25 @@ for (const [label, start, length] of lang === "fa"
   button.onclick = () => fill(complete(start, Number(length ?? 16)));
   list.append(button);
 }
+for (const text of [
+  "4147-2048-1516-2342",
+  "4147_2048_1516_2342",
+  "4147 2048 1516 2342",
+  "4147204815162342",
+  "4147.2048.1516.2342",
+  "4147/2048/1516/2342",
+  "۴۱۴۷-۲۰۴۸-۱۵۱۶-۲۳۴۲",
+  "4147-20**-****-2342",
+]) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  button.onclick = () => {
+    fill(text);
+    input("number").value = text;
+  };
+  $("#formats").append(button);
+}
 function fill(number: string, change: CardOptions = {}) {
   const iranian = /^6037/.test(number);
   const values = {
