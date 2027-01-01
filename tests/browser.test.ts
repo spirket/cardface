@@ -304,12 +304,19 @@ test("every bank can be found by name, country and first digits", async () => {
 
 test("the search of the home page opens the banks, and the guide shows its section", async () => {
   const { page, errors } = await open();
+  // Firefox reports a list that is still loading when the reader leaves, here and below. The home page
+  // loads its list when the reader comes near it.
+  const loaded = async () => {
+    await page.locator("#tabs").scrollIntoViewIfNeeded();
+    await expect(page.locator("#grid > button").first()).toBeVisible();
+  };
+  await loaded();
   await page.locator("main .search input").fill("4147-2048-1516-2342");
   await page.locator("main .search input").press("Enter");
   await expect(page).toHaveURL(/\?q=414720$/);
-  // Firefox reports a list that is still loading when the reader leaves.
   await expect(page.locator("#grid > button").first()).toContainText("Chase");
   await page.goBack();
+  await loaded();
   await page.locator("main .search input").fill("nubank");
   await page.locator("main .search input").press("Enter");
   await expect(page.locator("#search")).toHaveValue("nubank");
